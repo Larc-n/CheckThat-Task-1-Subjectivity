@@ -225,3 +225,17 @@ __marimo__/
 # cache german
 .hf_cache/
 outputs_german/checkpoints/
+
+# --- CLEF CheckThat Task 1: English pipeline -------------------------------
+# Machine-local model weights (multi-GB) and run artifacts
+models/
+artifacts/
+
+# Generated baseline predictions, recreated by baseline/baseline.py
+data/*/baseline_pred.tsv
+
+# Local run logs
+*.log
+
+# Notebook checkpoints
+.ipynb_checkpoints/

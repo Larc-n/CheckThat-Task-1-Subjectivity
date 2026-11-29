@@ -1,0 +1,26 @@
+# Python 3.10
+# Verified with the global interpreter on Windows (CUDA 13.0 build of torch).
+# For a CPU-only machine, install torch from https://download.pytorch.org/whl/cpu
+# with the same version number instead.
+
+# --- core ---
+numpy==2.2.6
+pandas==2.2.3
+scipy==1.15.2
+PyYAML==6.0.3
+
+# --- modelling ---
+torch==2.14.1
+transformers==5.20.2
+tokenizers==0.23.1
+sentence-transformers==6.3.0
+
+# --- evaluation ---
+scikit-learn==1.7.2
+
+# --- notebook / reporting ---
+jupyterlab==4.6.6
+ipykernel==7.3.0
+matplotlib==3.10.1
+seaborn==0.13.2
+tqdm==4.67.1
