@@ -222,9 +222,10 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 
-# cache german
+# cache german & italian checkpoints
 .hf_cache/
 outputs_german/checkpoints/
+outputs_italian/checkpoints/
 
 # --- CLEF CheckThat Task 1: English pipeline -------------------------------
 # Machine-local model weights (multi-GB) and run artifacts
