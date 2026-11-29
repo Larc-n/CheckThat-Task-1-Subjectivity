@@ -1,0 +1,2 @@
+backbone: aubmindlab/araelectra-base-discriminator
+class_weights: true

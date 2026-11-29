@@ -1,0 +1,7 @@
+backbone: UBC-NLP/MARBERTv2
+features: gated
+class_weights: true
+tfidf_max_features: 5000
+tfidf_min_df: 2
+lex_dim: 64
+gate_bias: -2.0

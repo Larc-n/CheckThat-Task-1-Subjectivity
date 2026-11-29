@@ -226,6 +226,7 @@ __marimo__/
 .hf_cache/
 outputs_german/checkpoints/
 outputs_italian/checkpoints/
+outputs_arabic/checkpoints/
 
 # --- CLEF CheckThat Task 1: English pipeline -------------------------------
 # Machine-local model weights (multi-GB) and run artifacts

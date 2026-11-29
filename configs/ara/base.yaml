@@ -1,0 +1,14 @@
+seed: 42
+max_len: 128
+batch_size: 8
+grad_accum: 4
+lr: 2.0e-5
+epochs: 8
+patience: 2
+weight_decay: 0.01
+label_smoothing: 0.05
+warmup_ratio: 0.1
+max_grad_norm: 1.0
+class_weights: true
+num_folds: 5
+device: auto

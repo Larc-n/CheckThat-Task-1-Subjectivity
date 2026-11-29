@@ -1,0 +1,1 @@
+"""Monolingual Arabic subjectivity pipeline."""

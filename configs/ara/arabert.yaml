@@ -1,0 +1,2 @@
+backbone: aubmindlab/bert-base-arabertv2
+class_weights: true

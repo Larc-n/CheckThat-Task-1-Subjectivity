@@ -1,0 +1,2 @@
+backbone: UBC-NLP/MARBERTv2
+class_weights: true

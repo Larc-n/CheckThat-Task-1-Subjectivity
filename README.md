@@ -7,8 +7,8 @@ The task is binary sentence-level classification: decide whether a sentence from
 a news article expresses the author's subjective stance (**SUBJ**) or reports the
 covered topic objectively (**OBJ**). The official ranking metric is macro-F1.
 
-This repository contains the **monolingual English**, **monolingual German**,
-**monolingual Bulgarian**, and **monolingual Italian** pipelines.
+This repository contains the **monolingual English**, **German**, **Bulgarian**,
+**Italian**, and **Arabic** pipelines.
 
 ---
 
@@ -81,6 +81,38 @@ Full tables, probabilities, figures, and metric JSONs are in
 [`outputs_italian/`](outputs_italian/); the post-LLM pipeline is
 [`italian.ipynb`](italian.ipynb).
 
+### Arabic (monolingual)
+
+Final system: soft vote of MARBERTv2 (weight 0.8) and AraELECTRA (weight 0.2),
+both fine-tuned with class-weighted cross-entropy on `train + dev`. The decision
+threshold 0.48 is the median of five nested out-of-fold thresholds, frozen before
+the test labels were read.
+
+| Split | Macro-F1 | SUBJ-F1 |
+|---|---:|---:|
+| OOF (2,913) | 0.5751 | 0.5229 |
+| `dev-test` (748) | 0.5350 | 0.4697 |
+| `test` (1,036) | **0.5516** (0.5671 at t=0.5) | 0.4781 |
+
+Backbone comparison on the same grouped folds (t=0.5):
+
+| ID | Encoder | OOF Macro-F1 | Dev-test Macro-F1 |
+|---|---|---:|---:|
+| A0 | Majority class | 0.3626 | — |
+| A1 | SentenceBERT + Logistic Regression | 0.5007 | — |
+| A1b | char TF-IDF + Logistic Regression | 0.5304 | — |
+| E2 | MARBERTv2 | **0.5674** | 0.5269 |
+| E2 | AraBERTv2 | 0.5553 | 0.5421 |
+| E2 | AraELECTRA | 0.5469 | 0.5525 |
+| E4 | MARBERTv2 + gated TF-IDF/POS/cue branch | 0.5565 | 0.5301 |
+
+The ensemble beats MARBERTv2 alone in all five folds (mean +0.0193; paired
+bootstrap 95% CI [0.0042, 0.0276], p = 0.005; McNemar p = 0.001). The official
+Arabic baseline is 0.5133. The gated lexical branch learns to stay almost closed
+(mean gate ≈ 0.12) and does not improve on plain MARBERTv2, so it is kept as a
+negative result. Full tables, metrics, and predictions are in
+[`outputs_arabic/`](outputs_arabic/).
+
 ---
 
 ## Repository layout
@@ -88,14 +120,16 @@ Full tables, probabilities, figures, and metric JSONs are in
 ```text
 .
 ├── README.md                  # this file
-├── README_TASK.md             # organizer task description + leaderboard
 ├── requirements.txt           # pinned dependencies (Python 3.10)
+├── requirements-ara.txt       # Arabic pipeline pins (Python 3.12)
 │
 ├── english.ipynb              # English pipeline orchestrator
 ├── german.ipynb               # German pipeline orchestrator
 ├── bulgarian.ipynb            # Bulgarian pipeline orchestrator
 ├── italian.ipynb              # Italian post-LLM pipeline orchestrator
+├── arabic.ipynb               # Arabic pipeline orchestrator
 ├── docs/english_pipeline.md   # English notebook: profiles, flags, troubleshooting
+├── docs/arabic_pipeline.md    # Arabic notebook: profiles, CLI, artifacts
 │
 ├── src/eng/                   # English pipeline modules
 │   ├── cli.py                 # audit / features / train / eval / cv / final / bootstrap / report
@@ -111,7 +145,19 @@ Full tables, probabilities, figures, and metric JSONs are in
 ├── src/ita/                   # Italian offline LLM teacher distillation scripts
 │   ├── teacher_prompt.py      # 14 prescriptive rules + 6-shot Italian prompt
 │   └── distill_offline.py     # batched offline teacher distillation runner
+├── src/ara/                   # Arabic pipeline modules
+│   ├── cli.py                 # audit / baselines / train / final / report / error-analysis
+│   ├── data.py                # TSV loading, SHA-256 audit, grouped folds
+│   ├── features.py            # char TF-IDF, UD POS rates, stance cues
+│   ├── train.py               # grouped 5-fold fine-tuning and gated head
+│   ├── calibration.py         # nested threshold search and prior estimate
+│   ├── ensemble.py            # simplex weights, soft voting, significance
+│   ├── metrics.py             # macro-F1, bootstrap, McNemar
+│   ├── baselines.py           # majority, SentenceBERT, TF-IDF
+│   └── report.py              # CV and ablation tables
 ├── configs/eng/               # base config, per-backbone and ablation configs
+├── configs/ara/               # base config, three backbones, gated variants
+├── scripts/                   # ensemble, error analysis, export helpers
 │
 ├── baseline/                  # organizer baseline (SBERT + Logistic Regression)
 ├── scorer/                    # organizer official scorer
@@ -126,17 +172,22 @@ Full tables, probabilities, figures, and metric JSONs are in
 │   ├── preds/                 # submission + baseline + final predictions
 │   ├── dev_test/              # per-model dev-test predictions
 │   └── probs/                 # final test probabilities
+├── outputs_arabic/            # published Arabic results
+│   ├── summary_results.csv    # baselines, backbones, gated ablation, ensemble
+│   ├── ablation_results.csv   # CV table per experiment
+│   ├── metrics/               # OOF, dev-test, and test metric JSON
+│   ├── preds/                 # submission predictions
+│   ├── dev_test/              # per-model dev-test predictions
+│   ├── probs/                 # weighted ensemble probabilities
+│   └── report.md              # course report (Indonesian)
 ├── outputs_german/            # published German results
 │   ├── summary_results.csv
+│   ├── figures/
+│   ├── metrics/
 │   ├── preds/
 │   └── probs/
 ├── outputs_bulgarian/         # published Bulgarian results
 └── outputs_italian/           # published Italian results
-    ├── summary_results.csv
-    ├── figures/
-    ├── metrics/
-    ├── preds/
-    └── probs/
 ```
 
 `models/`, `artifacts/`, and `data/*/baseline_pred.tsv` are gitignored: they are
@@ -160,6 +211,13 @@ powershell -ExecutionPolicy Bypass -File scripts/download_models.ps1
 
 Set `HF_OFFLINE = False` in `english.ipynb` to let Hugging Face fetch a model
 instead of reading from `models/`.
+
+The Arabic pipeline uses its own Python 3.12 pins because the shared
+`requirements.txt` targets Python 3.10:
+
+```bash
+python -m pip install -r requirements-ara.txt
+```
 
 ---
 
@@ -223,6 +281,46 @@ runs `scorer/evaluate.py`.
 
 ---
 
+## Reproducing the Arabic pipeline
+
+`arabic.ipynb` is a thin orchestrator over the CLI in `src/ara/cli.py`. Run it
+from the repository root with the Arabic environment. See
+[`docs/arabic_pipeline.md`](docs/arabic_pipeline.md) for the profiles
+(`smoke` / `full`), the flag reference, and the artifact table.
+
+The underlying commands, in order:
+
+```bash
+# 1. data audit and frozen grouped folds
+python -m src.ara.cli audit
+
+# 2. baselines on the grouped folds
+python -m src.ara.cli baselines
+
+# 3. three backbones; each predicts dev-test and test
+python -m src.ara.cli train --config configs/ara/marbert.yaml --name e2_marbert_local --predict-splits dev_test,test
+python -m src.ara.cli train --config configs/ara/arabert.yaml --name e2_arabert_local --predict-splits dev_test,test
+python -m src.ara.cli train --config configs/ara/araelectra.yaml --name e2_araelectra_local --predict-splits dev_test,test
+
+# 4. gated lexical ablation
+python -m src.ara.cli train --config configs/ara/gated_marbert.yaml --name e4_gated --predict-splits dev_test,test
+
+# 5. ensemble, OOF-only selection, dev-test once
+python -m src.ara.cli final --runs e2_marbert_local,e2_araelectra_local --score-dev-test
+
+# 6. official test once, then publish
+python -m src.ara.cli final --runs e2_marbert_local,e2_araelectra_local --score-dev-test --score-test
+python -m src.ara.cli report --reference a1_sbert
+python -m src.ara.cli error-analysis
+python scripts/export_outputs_ara.py
+```
+
+The test split is scored once, after the weights and threshold are frozen. The
+frozen threshold (0.48) came from nested out-of-fold calibration; it is not
+changed after the test read, even though `t=0.5` scores higher on test.
+
+---
+
 ## Evaluating a submission
 
 ```powershell
@@ -241,6 +339,18 @@ accuracy: 0.7733
 The submission keeps the header `sentence_id<TAB>label`, which this scorer
 version requires.
 
+The Arabic submission is checked the same way:
+
+```bash
+python scorer/evaluate.py -g data/arabic/test_ar_labeled.tsv -p outputs_arabic/preds/task1_mono_arabic.tsv
+```
+
+```text
+macro-F1: 0.5516   macro-P: 0.5793   macro-R: 0.5942
+SUBJ-F1:  0.4781   SUBJ-P:  0.3716   SUBJ-R:  0.6699
+accuracy: 0.5637
+```
+
 ---
 
 ## Notes on scope
@@ -255,6 +365,12 @@ version requires.
 - An earlier 3-epoch variant reached 0.7602 on `test`. It was superseded by the
   6-epoch fit, which is selected on `dev-test` only; both numbers are recorded in
   the course report rather than mixed into one ranking.
+- The Arabic arm uses a frozen 5-fold `StratifiedGroupKFold` split grouped by
+  article. `dev-test` was scored once after freezing the ensemble; `test` was
+  scored once at the end. The calibrated threshold 0.48 is reported unchanged
+  even though `t=0.5` scores higher on the OBJ-heavy test set (prior shift).
+- Arabic training used no seed averaging. Fold variance is about ±0.02 macro-F1,
+  so differences below that are not treated as evidence.
 
 ---
 

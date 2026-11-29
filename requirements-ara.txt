@@ -1,0 +1,25 @@
+# Python 3.12
+# Verified on macOS (MPS) and Kaggle (T4, CUDA 13.0).
+# The shared requirements.txt targets the Python 3.10 English/German/Italian
+# pipelines; do not install both files into one environment.
+
+# --- core ---
+numpy==2.5.5
+pandas==3.1.1
+scipy==1.18.1
+PyYAML>=6.0
+
+# --- modelling ---
+torch==2.15.0
+transformers==5.24.1
+sentence-transformers==6.3.0
+sentencepiece>=0.2
+protobuf>=4.25
+
+# --- evaluation ---
+scikit-learn==1.9.1
+
+# --- notebook ---
+jupyterlab>=4.0
+ipykernel>=7.0
+tqdm>=4.66
