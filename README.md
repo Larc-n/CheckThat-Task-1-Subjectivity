@@ -7,9 +7,8 @@ The task is binary sentence-level classification: decide whether a sentence from
 a news article expresses the author's subjective stance (**SUBJ**) or reports the
 covered topic objectively (**OBJ**). The official ranking metric is macro-F1.
 
-This repository contains the **monolingual English** and **monolingual German**
-pipelines. The organizer's task description, dataset statistics, and the public
-leaderboard are kept in [`README_TASK.md`](README_TASK.md).
+This repository contains the **monolingual English**, **monolingual German**,
+**monolingual Bulgarian**, and **monolingual Italian** pipelines.
 
 ---
 
@@ -60,6 +59,28 @@ Final system: `GElectra-large` fine-tuned with class-weighted cross-entropy.
 Full tables are in [`outputs_german/`](outputs_german/); the pipeline is
 [`german.ipynb`](german.ipynb).
 
+### Italian (monolingual)
+
+Offline teacher-student knowledge distillation (Gemini 3.8 Flash teacher with
+prescriptive Italian subjectivity rules + 6-shot exemplars) into `BERTino`
+(68M), `UmBERTo` (110M), and `XLM-RoBERTa-Large` (560M) using
+`DualDistillationLoss` (Binary Focal Loss $\alpha=0.75, \gamma=2.0$ + KL
+Divergence $\tau=2.0, \lambda=0.5$), followed by `dev_it` threshold calibration
+and soft-voting ensembling.
+
+| System | T* | Dev Macro-F1 | Dev-Test Macro-F1 | Test Macro-F1 | Test SUBJ-F1 | Test Accuracy |
+|---|---:|---:|---:|---:|---:|---:|
+| Majority Class (Always OBJ) | - | 0.4235 | 0.4236 | 0.3910 | 0.0000 | 0.6421 |
+| BERTino (68M) | 0.65 | 0.7492 | 0.8074 | 0.7771 | 0.7182 | 0.7926 |
+| UmBERTo (110M) | 0.42 | 0.7398 | 0.8359 | 0.7668 | 0.7130 | 0.7793 |
+| XLM-RoBERTa-Large (560M) | 0.75 | 0.7603 | 0.8324 | 0.7864 | 0.7164 | 0.8094 |
+| Dual Ensemble (0.60B + 0.40U) | 0.52 | 0.7620 | 0.8434 | **0.7930** | **0.7411** | **0.8060** |
+| Tri-Backbone Ensemble (0.45B + 0.20U + 0.35X) | 0.71 | **0.7711** | 0.8184 | 0.7679 | 0.6872 | 0.7960 |
+
+Full tables, probabilities, figures, and metric JSONs are in
+[`outputs_italian/`](outputs_italian/); the post-LLM pipeline is
+[`italian.ipynb`](italian.ipynb).
+
 ---
 
 ## Repository layout
@@ -72,6 +93,8 @@ Full tables are in [`outputs_german/`](outputs_german/); the pipeline is
 │
 ├── english.ipynb              # English pipeline orchestrator
 ├── german.ipynb               # German pipeline orchestrator
+├── bulgarian.ipynb            # Bulgarian pipeline orchestrator
+├── italian.ipynb              # Italian post-LLM pipeline orchestrator
 ├── docs/english_pipeline.md   # English notebook: profiles, flags, troubleshooting
 │
 ├── src/eng/                   # English pipeline modules
@@ -85,12 +108,14 @@ Full tables are in [`outputs_german/`](outputs_german/); the pipeline is
 │   ├── evaluate.py, metrics.py# official metrics, ECE, Brier
 │   ├── bootstrap.py           # paired bootstrap significance test
 │   └── report.py              # markdown report generation
+├── src/ita/                   # Italian offline LLM teacher distillation scripts
+│   ├── teacher_prompt.py      # 14 prescriptive rules + 6-shot Italian prompt
+│   └── distill_offline.py     # batched offline teacher distillation runner
 ├── configs/eng/               # base config, per-backbone and ablation configs
-├── scripts/                   # ensemble, error analysis, reliability, export helpers
 │
 ├── baseline/                  # organizer baseline (SBERT + Logistic Regression)
 ├── scorer/                    # organizer official scorer
-├── data/                      # official CLEF 2025 Task 1 splits (5 languages)
+├── data/                      # official CLEF 2025 Task 1 splits (+ italian/distillation/*.jsonl)
 ├── misc/                      # dataset statistics helper
 │
 ├── outputs_english/           # published English results
@@ -101,8 +126,15 @@ Full tables are in [`outputs_german/`](outputs_german/); the pipeline is
 │   ├── preds/                 # submission + baseline + final predictions
 │   ├── dev_test/              # per-model dev-test predictions
 │   └── probs/                 # final test probabilities
-└── outputs_german/            # published German results
+├── outputs_german/            # published German results
+│   ├── summary_results.csv
+│   ├── preds/
+│   └── probs/
+├── outputs_bulgarian/         # published Bulgarian results
+└── outputs_italian/           # published Italian results
     ├── summary_results.csv
+    ├── figures/
+    ├── metrics/
     ├── preds/
     └── probs/
 ```
@@ -179,10 +211,23 @@ ensembles (G5, G6).
 
 ---
 
+## Reproducing the Italian pipeline
+
+Open [`italian.ipynb`](italian.ipynb) and run all cells (tested on Kaggle GPU).
+Starting from the pre-distilled teacher datasets in
+`data/italian/distillation/`, it verifies distillation parity, audits tokenizer
+fertility, trains `BERTino`, `UmBERTo`, and `XLM-RoBERTa-Large` with
+`DualDistillationLoss`, calibrates thresholds and ensemble weights on `dev_it`,
+evaluates `dev_test_it` and `test_it_labeled`, exports `outputs_italian/`, and
+runs `scorer/evaluate.py`.
+
+---
+
 ## Evaluating a submission
 
 ```powershell
 python scorer/evaluate.py -g data/english/test_en_labeled.tsv -p outputs_english/preds/task1_mono_english.tsv
+python scorer/evaluate.py -g data/italian/test_it_labeled.tsv -p outputs_italian/preds/task1_mono_italian.tsv
 ```
 
 Expected output for the published submission:

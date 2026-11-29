@@ -1,0 +1,50 @@
+{
+  "bertino": {
+    "model_name": "indigo-ai/BERTino",
+    "checkpoint_path": "outputs_italian/checkpoints/bertino_distilled.pt",
+    "best_macro_f1": 0.7492262592358493,
+    "best_metrics": {
+      "threshold": 0.65,
+      "macro_f1": 0.7492262592358493,
+      "macro_precision": 0.739190986946038,
+      "macro_recall": 0.7653522425919521,
+      "f1_subj": 0.6443298969072165,
+      "precision_subj": 0.5924170616113744,
+      "recall_subj": 0.7062146892655368,
+      "f1_obj": 0.854122621564482,
+      "accuracy": 0.7931034482758621
+    }
+  },
+  "umberto": {
+    "model_name": "Musixmatch/umberto-commoncrawl-cased-v1",
+    "checkpoint_path": "outputs_italian/checkpoints/umberto_commoncrawl_cased_v1_distilled.pt",
+    "best_macro_f1": 0.7398168678656484,
+    "best_metrics": {
+      "threshold": 0.42,
+      "macro_f1": 0.7398168678656484,
+      "macro_precision": 0.7296068913002094,
+      "macro_recall": 0.7781332872131903,
+      "f1_subj": 0.6481481481481481,
+      "precision_subj": 0.5490196078431373,
+      "recall_subj": 0.7909604519774012,
+      "f1_obj": 0.8314855875831486,
+      "accuracy": 0.7721139430284858
+    }
+  },
+  "xlmr": {
+    "model_name": "xlm-roberta-large",
+    "checkpoint_path": "outputs_italian/checkpoints/xlm_roberta_large_distilled.pt",
+    "best_macro_f1": 0.7603182751540041,
+    "best_metrics": {
+      "threshold": 0.75,
+      "macro_f1": 0.7603182751540041,
+      "macro_precision": 0.7576886600731608,
+      "macro_recall": 0.7631615358007611,
+      "f1_subj": 0.65,
+      "precision_subj": 0.639344262295082,
+      "recall_subj": 0.6610169491525424,
+      "f1_obj": 0.8706365503080082,
+      "accuracy": 0.8110944527736131
+    }
+  }
+}

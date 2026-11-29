@@ -1,0 +1,124 @@
+{
+  "task": "CLEF 2025 CheckThat! Task 1 - Monolingual Italian Track",
+  "methodology": "Offline Teacher-Student Knowledge Distillation (Gemini 3.8 Flash -> BERTino + UmBERTo + XLM-RoBERTa-Large Tri-Backbone Ensemble)",
+  "validation_metrics": {
+    "dev_it": {
+      "bertino": {
+        "threshold": 0.65,
+        "macro_f1": 0.7492262592358493,
+        "macro_precision": 0.739190986946038,
+        "macro_recall": 0.7653522425919521,
+        "f1_subj": 0.6443298969072165,
+        "precision_subj": 0.5924170616113744,
+        "recall_subj": 0.7062146892655368,
+        "f1_obj": 0.854122621564482,
+        "accuracy": 0.7931034482758621
+      },
+      "umberto": {
+        "threshold": 0.42,
+        "macro_f1": 0.7398168678656484,
+        "macro_precision": 0.7296068913002094,
+        "macro_recall": 0.7781332872131903,
+        "f1_subj": 0.6481481481481481,
+        "precision_subj": 0.5490196078431373,
+        "recall_subj": 0.7909604519774012,
+        "f1_obj": 0.8314855875831486,
+        "accuracy": 0.7721139430284858
+      },
+      "xlmr": {
+        "threshold": 0.75,
+        "macro_f1": 0.7603182751540041,
+        "macro_precision": 0.7576886600731608,
+        "macro_recall": 0.7631615358007611,
+        "f1_subj": 0.65,
+        "precision_subj": 0.639344262295082,
+        "recall_subj": 0.6610169491525424,
+        "f1_obj": 0.8706365503080082,
+        "accuracy": 0.8110944527736131
+      },
+      "dual": {
+        "threshold": 0.52,
+        "macro_f1": 0.7619903522104011,
+        "macro_precision": 0.7492816091954023,
+        "macro_recall": 0.79006687420731,
+        "f1_subj": 0.6699266503667481,
+        "precision_subj": 0.5905172413793104,
+        "recall_subj": 0.7740112994350282,
+        "f1_obj": 0.8540540540540541,
+        "accuracy": 0.7976011994002998
+      },
+      "ensemble": {
+        "threshold": 0.71,
+        "macro_f1": 0.7710616641022606,
+        "macro_precision": 0.779074155224462,
+        "macro_recall": 0.7643433644644299,
+        "f1_subj": 0.6588235294117647,
+        "precision_subj": 0.6871165644171779,
+        "recall_subj": 0.632768361581921,
+        "f1_obj": 0.8832997987927566,
+        "accuracy": 0.8260869565217391
+      }
+    }
+  },
+  "official_test_set_evaluation": {
+    "dataset": "test_it_labeled.tsv",
+    "num_samples": 299,
+    "models": {
+      "bertino": {
+        "threshold": 0.65,
+        "macro_f1": 0.777080327080327,
+        "macro_precision": 0.7742887049195928,
+        "macro_recall": 0.7806172118380061,
+        "f1_subj": 0.7181818181818181,
+        "precision_subj": 0.6991150442477876,
+        "recall_subj": 0.7383177570093458,
+        "f1_obj": 0.8359788359788359,
+        "accuracy": 0.7926421404682275
+      },
+      "umberto": {
+        "threshold": 0.42,
+        "macro_f1": 0.7668478260869565,
+        "macro_precision": 0.762310606060606,
+        "macro_recall": 0.7764067367601246,
+        "f1_subj": 0.7130434782608696,
+        "precision_subj": 0.6666666666666666,
+        "recall_subj": 0.7663551401869159,
+        "f1_obj": 0.8206521739130435,
+        "accuracy": 0.7792642140468228
+      },
+      "xlmr": {
+        "threshold": 0.75,
+        "macro_f1": 0.7864205421256438,
+        "macro_precision": 0.7976128697457188,
+        "macro_recall": 0.7791569314641744,
+        "f1_subj": 0.7164179104477612,
+        "precision_subj": 0.7659574468085106,
+        "recall_subj": 0.6728971962616822,
+        "f1_obj": 0.8564231738035264,
+        "accuracy": 0.8093645484949833
+      },
+      "dual": {
+        "threshold": 0.52,
+        "macro_f1": 0.7929956073338427,
+        "macro_precision": 0.7887667887667889,
+        "macro_recall": 0.7993088006230529,
+        "f1_subj": 0.7410714285714286,
+        "precision_subj": 0.7094017094017094,
+        "recall_subj": 0.7757009345794392,
+        "f1_obj": 0.8449197860962567,
+        "accuracy": 0.8060200668896321
+      },
+      "ensemble": {
+        "threshold": 0.71,
+        "macro_f1": 0.7679073614557486,
+        "macro_precision": 0.7858950883239983,
+        "macro_recall": 0.7583966121495327,
+        "f1_subj": 0.6871794871794872,
+        "precision_subj": 0.7613636363636364,
+        "recall_subj": 0.6261682242990654,
+        "f1_obj": 0.8486352357320099,
+        "accuracy": 0.7959866220735786
+      }
+    }
+  }
+}
