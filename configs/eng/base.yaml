@@ -1,0 +1,67 @@
+run:
+  name: base
+  seed: 42
+  device: cuda
+  fp16: true
+  deterministic: true
+  output_dir: artifacts/eng/runs
+
+data:
+  lang: english
+  train: data/english/train_en.tsv
+  dev: data/english/dev_en.tsv
+  dev_test: data/english/dev_test_en.tsv
+  test: data/english/test_en_labeled.tsv
+  max_len: 256
+  truncation: head
+  head_tokens: 192
+  tail_tokens: 64
+
+encoder:
+  name: answerdotai/ModernBERT-base
+  trust_remote_code: false
+  pooling: cls
+  gradient_checkpointing: false
+  llrd_decay: null
+
+sentiment:
+  enabled: true
+  model: ProsusAI/finbert
+  batch_size: 64
+  max_len: 256
+  k: 3
+  fusion: gated
+  proj_dim: 128
+  standardize: true
+  cache_dir: artifacts/eng/features
+
+train:
+  loss: focal
+  focal_gamma: 2.0
+  class_weight: from_train
+  optimizer: adamw
+  optimizer_eps: 1.0e-8
+  lr: 2.0e-5
+  head_lr_mult: 5.0
+  weight_decay: 0.01
+  batch_size: 16
+  grad_accum: 2
+  epochs: 8
+  warmup_ratio: 0.1
+  max_grad_norm: 1.0
+  early_stop_patience: 2
+  monitor_threshold: 0.5
+  checkpoint_average: false
+  checkpoint_average_top_k: 3
+  dropout: 0.1
+  num_workers: 0
+
+calibrate:
+  grid_start: 0.10
+  grid_end: 0.90
+  grid_step: 0.01
+
+eval:
+  ece_bins: 15
+  bootstrap_samples: 1000
+  bootstrap_seed: 42

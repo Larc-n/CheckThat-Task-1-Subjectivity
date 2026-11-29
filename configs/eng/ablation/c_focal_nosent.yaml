@@ -1,0 +1,6 @@
+sentiment:
+  enabled: false
+  k: 0
+  fusion: none
+train:
+  loss: focal

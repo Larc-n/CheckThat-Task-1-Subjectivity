@@ -1,0 +1,6 @@
+sentiment:
+  enabled: true
+  k: 1
+  fusion: concat
+train:
+  loss: focal

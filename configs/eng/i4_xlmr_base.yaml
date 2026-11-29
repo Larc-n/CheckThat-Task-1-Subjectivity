@@ -1,0 +1,5 @@
+encoder:
+  name: FacebookAI/xlm-roberta-base
+train:
+  batch_size: 8
+  grad_accum: 4

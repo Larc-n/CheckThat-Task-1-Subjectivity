@@ -1,0 +1,5 @@
+encoder:
+  name: microsoft/deberta-v3-base
+train:
+  batch_size: 16
+  grad_accum: 2

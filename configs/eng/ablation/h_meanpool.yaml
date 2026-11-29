@@ -1,0 +1,8 @@
+encoder:
+  pooling: mean
+sentiment:
+  enabled: true
+  k: 3
+  fusion: gated
+train:
+  loss: focal

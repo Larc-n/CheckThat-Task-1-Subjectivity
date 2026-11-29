@@ -1,0 +1,8 @@
+sentiment:
+  enabled: true
+  k: 3
+  fusion: gated
+  proj_dim: 16
+  gate_bias_init: -2.0
+train:
+  loss: focal

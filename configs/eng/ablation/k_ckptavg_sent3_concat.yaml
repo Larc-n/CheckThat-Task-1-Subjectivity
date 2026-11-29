@@ -1,0 +1,7 @@
+sentiment:
+  enabled: true
+  k: 3
+  fusion: concat
+train:
+  loss: focal
+  checkpoint_average: true

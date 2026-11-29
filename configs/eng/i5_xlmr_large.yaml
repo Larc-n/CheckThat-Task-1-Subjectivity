@@ -1,0 +1,7 @@
+encoder:
+  name: FacebookAI/xlm-roberta-large
+  gradient_checkpointing: true
+train:
+  optimizer: adafactor
+  batch_size: 4
+  grad_accum: 8
