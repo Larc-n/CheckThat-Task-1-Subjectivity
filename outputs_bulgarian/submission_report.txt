@@ -1,0 +1,17 @@
+model=M-W (thr) threshold per seed=[0.5, 0.45, 0.1, 0.5, 0.56]
+baris=250 OBJ=140 SUBJ=110
+skor suara mayoritas (terpisah dari rata-rata 5 seed): {'macro_f1': 0.7761, 'macro_p': 0.7753, 'macro_r': 0.7771, 'subj_p': 0.7364, 'subj_r': 0.757, 'subj_f1': 0.7465, 'obj_f1': 0.8057}
+scorer resmi rc=0
+INFO : The file is properly formatted
+INFO : Started evaluating results for Task 1...
+INFO : 
+            macro-F1: 0.7761
+            macro-P: 0.7753
+            macro-R: 0.7771
+            
+            SUBJ-F1: 0.7465
+            SUBJ-P: 0.7364
+            SUBJ-R: 0.7570
+            
+            accuracy: 0.7800
+        
