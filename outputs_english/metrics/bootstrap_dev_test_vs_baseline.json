@@ -1,0 +1,11 @@
+{
+  "delta": 0.1124862867756834,
+  "mean": 0.1124976668909378,
+  "ci_low": 0.05161235653364149,
+  "ci_high": 0.1672668137186814,
+  "p_value": 0.0009995002498750624,
+  "n_samples": 2000,
+  "n": 484,
+  "pred_a": "artifacts/eng/final/final_modernbert_best_dev_test/pred_dev_test.tsv",
+  "pred_b": "artifacts/eng/baseline/pred_dev_test.tsv"
+}

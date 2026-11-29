@@ -1,0 +1,12 @@
+Kode,Configuration,T*,Dev Macro-F1,Dev-Test Macro-F1,Dev-Test SUBJ-F1,Dev-Test Acc,Delta Macro-F1 vs A
+A,"CE, no sentiment",0.86,0.7538,0.6852,0.4920,0.8037,+0.0000
+B,"class-weighted CE, no sentiment",0.33,0.7718,0.7078,0.5495,0.7934,+0.0226
+C,"focal loss, no sentiment",0.44,0.7449,0.7428,0.6094,0.8120,+0.0576
+E,sentiment 1-dim + concat,0.50,0.7394,0.7350,0.6041,0.7996,+0.0498
+F,sentiment 3-dim + concat,0.45,0.7470,0.6939,0.5490,0.7624,+0.0087
+G,sentiment 3-dim + gated (proj 128),0.50,0.7294,0.7094,0.5551,0.7913,+0.0242
+G2,"sentiment 3-dim + gated (proj 16, gate bias -2)",0.58,0.7163,0.7083,0.5758,0.7686,+0.0232
+H,mean pooling,0.47,0.7545,0.6835,0.5658,0.7273,-0.0017
+I,head+tail 192+64 truncation,0.50,0.7294,0.7094,0.5551,0.7913,+0.0242
+J,class-weighted CE + sentiment 3 + gated,0.68,0.7294,0.6941,0.5291,0.7831,+0.0089
+K,checkpoint averaging + sentiment 3 + concat,0.45,0.7470,0.6939,0.5490,0.7624,+0.0087

@@ -1,0 +1,44 @@
+{
+  "n": 300,
+  "macro_f1": 0.7395833333333334,
+  "macro_precision": 0.730134133940245,
+  "macro_recall": 0.7600547195622435,
+  "subj_f1": 0.6458333333333334,
+  "subj_precision": 0.5794392523364486,
+  "subj_recall": 0.7294117647058823,
+  "obj_f1": 0.8333333333333334,
+  "obj_precision": 0.8808290155440415,
+  "obj_recall": 0.7906976744186046,
+  "accuracy": 0.7733333333333333,
+  "confusion_matrix": [
+    [
+      170,
+      45
+    ],
+    [
+      23,
+      62
+    ]
+  ],
+  "ece": 0.10547753516274191,
+  "brier": 0.1779912324236075,
+  "split": "test",
+  "threshold": 0.59,
+  "bootstrap": {
+    "point": 0.7395833333333334,
+    "mean": 0.7388807607569788,
+    "ci_low": 0.681344537815126,
+    "ci_high": 0.7908536326828552,
+    "n_samples": 1000
+  },
+  "prediction_path": "artifacts/eng/final/final_modernbert_best_test/pred_test.tsv",
+  "official_scorer": {
+    "macro-F1": 0.7396,
+    "macro-P": 0.7301,
+    "macro-R": 0.7601,
+    "SUBJ-F1": 0.6458,
+    "SUBJ-P": 0.5794,
+    "SUBJ-R": 0.7294,
+    "accuracy": 0.7733
+  }
+}

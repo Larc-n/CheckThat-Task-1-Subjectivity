@@ -1,0 +1,10 @@
+Kode,Model,T*,Dev Macro-F1,Dev-Test Macro-F1,Test Macro-F1,Test SUBJ-F1,Test SUBJ-P,Test SUBJ-R,Test Accuracy
+I0,SBERT + Logistic Regression (official baseline),-,0.7271,0.6329,0.5370,0.4074,0.3359,0.5176,0.5733
+I0b,TF-IDF 1-2 gram + Linear SVM,-,0.5990,0.5583,0.4975,0.3300,0.2870,0.3882,0.5533
+I1,ModernBERT-base,-,0.7294,0.7094,,,,,
+I2,mDeBERTa-v3-base,-,0.7726,0.7294,,,,,
+I3,DeBERTa-v3-base,-,0.7986,0.7119,,,,,
+I4,XLM-RoBERTa-base,-,0.7387,0.6863,,,,,
+I5,XLM-RoBERTa-large,-,0.8081,0.7232,,,,,
+I6,NeoBERT,-,0.6905,0.6576,,,,,
+Final,"5-seed ModernBERT ensemble (train+dev, 6 epochs)",0.59,-,0.7454,0.7396,0.6458,0.5794,0.7294,0.7733
