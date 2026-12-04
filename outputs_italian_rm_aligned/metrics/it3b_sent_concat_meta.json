@@ -1,0 +1,77 @@
+{
+  "exp_key": "it3b_sent_concat",
+  "display_name": "IT-3b: UmBERTo-base + 3D Sent Concat (weighted_ce)",
+  "loss_name": "weighted_ce",
+  "fusion": "concat",
+  "use_sentiment": true,
+  "best_epoch": 3,
+  "best_threshold": 0.28,
+  "param_count": 110623874,
+  "dev_default": {
+    "threshold": 0.5,
+    "macro_f1": 0.714881001805193,
+    "macro_precision": 0.7337542489908646,
+    "macro_recall": 0.7029805142395942,
+    "f1_subj": 0.5669781931464174,
+    "precision_subj": 0.6319444444444444,
+    "recall_subj": 0.5141242937853108,
+    "f1_obj": 0.8627838104639685,
+    "accuracy": 0.7916041979010495
+  },
+  "dev_calibrated": {
+    "threshold": 0.28,
+    "macro_f1": 0.7246571559531164,
+    "macro_precision": 0.7220496894409938,
+    "macro_recall": 0.7275337253545486,
+    "f1_subj": 0.5983379501385041,
+    "precision_subj": 0.5869565217391305,
+    "recall_subj": 0.6101694915254238,
+    "f1_obj": 0.8509763617677287,
+    "accuracy": 0.782608695652174
+  },
+  "dev_test_default": {
+    "threshold": 0.5,
+    "macro_f1": 0.7446349557522124,
+    "macro_precision": 0.7973995271867612,
+    "macro_recall": 0.7208222811671088,
+    "f1_subj": 0.6017699115044248,
+    "precision_subj": 0.7555555555555555,
+    "recall_subj": 0.5,
+    "f1_obj": 0.8875,
+    "accuracy": 0.8245614035087719
+  },
+  "dev_test_calibrated": {
+    "threshold": 0.28,
+    "macro_f1": 0.7895902547065338,
+    "macro_precision": 0.8077173629809781,
+    "macro_recall": 0.7763886721797473,
+    "f1_subj": 0.6825396825396826,
+    "precision_subj": 0.7413793103448276,
+    "recall_subj": 0.6323529411764706,
+    "f1_obj": 0.896640826873385,
+    "accuracy": 0.8440545808966862
+  },
+  "test_default": {
+    "threshold": 0.5,
+    "macro_f1": 0.7204687602870499,
+    "macro_precision": 0.7540712768468256,
+    "macro_recall": 0.7095989096573209,
+    "f1_subj": 0.6120218579234973,
+    "precision_subj": 0.7368421052631579,
+    "recall_subj": 0.5233644859813084,
+    "f1_obj": 0.8289156626506025,
+    "accuracy": 0.7625418060200669
+  },
+  "test_calibrated": {
+    "threshold": 0.28,
+    "macro_f1": 0.7229326513213981,
+    "macro_precision": 0.7269849246231156,
+    "macro_recall": 0.7198695482866043,
+    "f1_subj": 0.6376811594202898,
+    "precision_subj": 0.66,
+    "recall_subj": 0.616822429906542,
+    "f1_obj": 0.8081841432225064,
+    "accuracy": 0.7491638795986622
+  },
+  "scorer_test_output": "INFO : The file is properly formatted\nINFO : Started evaluating results for Task 1...\nINFO : \n            macro-F1: 0.7229\n            macro-P: 0.7270\n            macro-R: 0.7199\n            \n            SUBJ-F1: 0.6377\n            SUBJ-P: 0.6600\n            SUBJ-R: 0.6168\n            \n            accuracy: 0.7492"
+}

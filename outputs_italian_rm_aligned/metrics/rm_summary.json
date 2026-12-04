@@ -1,0 +1,244 @@
+{
+  "rm1": [
+    {
+      "Code": "B0",
+      "Model": "Official Baseline (SBERT MiniLM + LR)",
+      "t*": "0.50",
+      "Dev Macro-F1": 0.6515,
+      "Dev-Test Macro-F1": 0.647,
+      "Test Macro-F1": 0.688,
+      "Test SUBJ-F1": 0.6213,
+      "Test SUBJ-P": 0.5703,
+      "Test SUBJ-R": 0.6822,
+      "Test Accuracy": 0.7023,
+      "Delta vs B0 (Test)": 0.0
+    },
+    {
+      "Code": "IT1_CWCE",
+      "Model": "IT-1: UmBERTo-base (CW-CE, No Sent)",
+      "t*": "0.68",
+      "Dev Macro-F1": 0.7362,
+      "Dev-Test Macro-F1": 0.7673,
+      "Test Macro-F1": 0.7545,
+      "Test SUBJ-F1": 0.6765,
+      "Test SUBJ-P": 0.7113,
+      "Test SUBJ-R": 0.6449,
+      "Test Accuracy": 0.7793,
+      "Delta vs B0 (Test)": 0.0665
+    },
+    {
+      "Code": "IT2_FOCAL",
+      "Model": "IT-2: UmBERTo-base (Focal, No Sent)",
+      "t*": "0.45",
+      "Dev Macro-F1": 0.733,
+      "Dev-Test Macro-F1": 0.8001,
+      "Test Macro-F1": 0.737,
+      "Test SUBJ-F1": 0.6667,
+      "Test SUBJ-P": 0.6518,
+      "Test SUBJ-R": 0.6822,
+      "Test Accuracy": 0.7559,
+      "Delta vs B0 (Test)": 0.049
+    }
+  ],
+  "rm2": [
+    {
+      "Code": "IT1_CWCE",
+      "Model": "IT-1: UmBERTo-base (CW-CE, No Sent)",
+      "t*": "0.68",
+      "Dev Macro-F1": 0.7362,
+      "Dev-Test Macro-F1": 0.7673,
+      "Test Macro-F1": 0.7545,
+      "Test SUBJ-F1": 0.6765,
+      "Test SUBJ-P": 0.7113,
+      "Test SUBJ-R": 0.6449,
+      "Test Accuracy": 0.7793,
+      "Matched Loss": "weighted_ce",
+      "Delta Macro-F1 vs No-Sent (Test)": 0.0
+    },
+    {
+      "Code": "IT3A_SENT_GATED",
+      "Model": "IT-3a: UmBERTo-base + 3D Sent Gated (weighted_ce)",
+      "t*": "0.20",
+      "Dev Macro-F1": 0.7415,
+      "Dev-Test Macro-F1": 0.7968,
+      "Test Macro-F1": 0.739,
+      "Test SUBJ-F1": 0.6726,
+      "Test SUBJ-P": 0.6466,
+      "Test SUBJ-R": 0.7009,
+      "Test Accuracy": 0.7559,
+      "Matched Loss": "weighted_ce",
+      "Delta Macro-F1 vs No-Sent (Test)": -0.0155
+    },
+    {
+      "Code": "IT3B_SENT_CONCAT",
+      "Model": "IT-3b: UmBERTo-base + 3D Sent Concat (weighted_ce)",
+      "t*": "0.28",
+      "Dev Macro-F1": 0.7247,
+      "Dev-Test Macro-F1": 0.7896,
+      "Test Macro-F1": 0.7229,
+      "Test SUBJ-F1": 0.6377,
+      "Test SUBJ-P": 0.66,
+      "Test SUBJ-R": 0.6168,
+      "Test Accuracy": 0.7492,
+      "Matched Loss": "weighted_ce",
+      "Delta Macro-F1 vs No-Sent (Test)": -0.0316
+    }
+  ],
+  "rm3": [
+    {
+      "Code": "IT1_CWCE",
+      "Loss": "Class-Weighted CE",
+      "Eval Mode": "Default (t=0.50)",
+      "Dev Macro-F1": 0.721,
+      "Test Macro-F1": 0.7557,
+      "Test SUBJ-F1": 0.6854,
+      "Test SUBJ-R": 0.6822
+    },
+    {
+      "Code": "IT1_CWCE",
+      "Loss": "Class-Weighted CE",
+      "Eval Mode": "Calibrated (t*=0.68)",
+      "Dev Macro-F1": 0.7362,
+      "Test Macro-F1": 0.7545,
+      "Test SUBJ-F1": 0.6765,
+      "Test SUBJ-R": 0.6449
+    },
+    {
+      "Code": "IT2_FOCAL",
+      "Loss": "Binary Focal Loss",
+      "Eval Mode": "Default (t=0.50)",
+      "Dev Macro-F1": 0.7231,
+      "Test Macro-F1": 0.7334,
+      "Test SUBJ-F1": 0.6505,
+      "Test SUBJ-R": 0.6262
+    },
+    {
+      "Code": "IT2_FOCAL",
+      "Loss": "Binary Focal Loss",
+      "Eval Mode": "Calibrated (t*=0.45)",
+      "Dev Macro-F1": 0.733,
+      "Test Macro-F1": 0.737,
+      "Test SUBJ-F1": 0.6667,
+      "Test SUBJ-R": 0.6822
+    }
+  ],
+  "rm4": [
+    {
+      "Code": "B0",
+      "Model": "Official Baseline (SBERT MiniLM + LR)",
+      "t*": "0.50",
+      "Dev Macro-F1": 0.6515,
+      "Dev-Test Macro-F1": 0.647,
+      "Test Macro-F1": 0.688,
+      "Test SUBJ-F1": 0.6213,
+      "Test SUBJ-P": 0.5703,
+      "Test SUBJ-R": 0.6822,
+      "Test Accuracy": 0.7023,
+      "Delta vs B0 (Test)": 0.0
+    },
+    {
+      "Code": "IT1_CWCE",
+      "Model": "IT-1: UmBERTo-base (CW-CE, No Sent)",
+      "t*": "0.68",
+      "Dev Macro-F1": 0.7362,
+      "Dev-Test Macro-F1": 0.7673,
+      "Test Macro-F1": 0.7545,
+      "Test SUBJ-F1": 0.6765,
+      "Test SUBJ-P": 0.7113,
+      "Test SUBJ-R": 0.6449,
+      "Test Accuracy": 0.7793,
+      "Delta vs B0 (Test)": 0.0665
+    },
+    {
+      "Code": "IT2_FOCAL",
+      "Model": "IT-2: UmBERTo-base (Focal, No Sent)",
+      "t*": "0.45",
+      "Dev Macro-F1": 0.733,
+      "Dev-Test Macro-F1": 0.8001,
+      "Test Macro-F1": 0.737,
+      "Test SUBJ-F1": 0.6667,
+      "Test SUBJ-P": 0.6518,
+      "Test SUBJ-R": 0.6822,
+      "Test Accuracy": 0.7559,
+      "Delta vs B0 (Test)": 0.049
+    },
+    {
+      "Code": "IT3A_SENT_GATED",
+      "Model": "IT-3a: UmBERTo-base + 3D Sent Gated (weighted_ce)",
+      "t*": "0.20",
+      "Dev Macro-F1": 0.7415,
+      "Dev-Test Macro-F1": 0.7968,
+      "Test Macro-F1": 0.739,
+      "Test SUBJ-F1": 0.6726,
+      "Test SUBJ-P": 0.6466,
+      "Test SUBJ-R": 0.7009,
+      "Test Accuracy": 0.7559,
+      "Delta vs B0 (Test)": 0.051
+    },
+    {
+      "Code": "BERTINO_KD",
+      "Model": "BERTino-KD (68M)",
+      "t*": "0.65",
+      "Dev Macro-F1": 0.7492,
+      "Dev-Test Macro-F1": 0.8074,
+      "Test Macro-F1": 0.7771,
+      "Test SUBJ-F1": 0.7182,
+      "Test SUBJ-P": 0.6991,
+      "Test SUBJ-R": 0.7383,
+      "Test Accuracy": 0.7926,
+      "Delta vs B0 (Test)": 0.0891
+    },
+    {
+      "Code": "UMBERTO_KD",
+      "Model": "UmBERTo-KD (110M)",
+      "t*": "0.42",
+      "Dev Macro-F1": 0.7398,
+      "Dev-Test Macro-F1": 0.8359,
+      "Test Macro-F1": 0.7668,
+      "Test SUBJ-F1": 0.713,
+      "Test SUBJ-P": 0.6667,
+      "Test SUBJ-R": 0.7664,
+      "Test Accuracy": 0.7793,
+      "Delta vs B0 (Test)": 0.0788
+    },
+    {
+      "Code": "XLMR_KD",
+      "Model": "XLM-R-Large-KD (560M)",
+      "t*": "0.75",
+      "Dev Macro-F1": 0.7603,
+      "Dev-Test Macro-F1": 0.8324,
+      "Test Macro-F1": 0.7864,
+      "Test SUBJ-F1": 0.7164,
+      "Test SUBJ-P": 0.766,
+      "Test SUBJ-R": 0.6729,
+      "Test Accuracy": 0.8094,
+      "Delta vs B0 (Test)": 0.0984
+    },
+    {
+      "Code": "DUAL_KD",
+      "Model": "Dual KD (0.60B+0.40U)",
+      "t*": "0.52",
+      "Dev Macro-F1": 0.762,
+      "Dev-Test Macro-F1": 0.8434,
+      "Test Macro-F1": 0.793,
+      "Test SUBJ-F1": 0.7411,
+      "Test SUBJ-P": 0.7094,
+      "Test SUBJ-R": 0.7757,
+      "Test Accuracy": 0.806,
+      "Delta vs B0 (Test)": 0.105
+    },
+    {
+      "Code": "TRI_KD",
+      "Model": "Tri KD (0.45B+0.20U+0.35X)",
+      "t*": "0.71",
+      "Dev Macro-F1": 0.7711,
+      "Dev-Test Macro-F1": 0.8184,
+      "Test Macro-F1": 0.7679,
+      "Test SUBJ-F1": 0.6872,
+      "Test SUBJ-P": 0.7614,
+      "Test SUBJ-R": 0.6262,
+      "Test Accuracy": 0.796,
+      "Delta vs B0 (Test)": 0.0799
+    }
+  ]
+}

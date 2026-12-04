@@ -1,0 +1,77 @@
+{
+  "exp_key": "it1_cwce",
+  "display_name": "IT-1: UmBERTo-base (CW-CE, No Sent)",
+  "loss_name": "weighted_ce",
+  "fusion": "none",
+  "use_sentiment": false,
+  "best_epoch": 5,
+  "best_threshold": 0.68,
+  "param_count": 110623490,
+  "dev_default": {
+    "threshold": 0.5,
+    "macro_f1": 0.720996305953933,
+    "macro_precision": 0.7120173315960373,
+    "macro_recall": 0.7363945578231292,
+    "f1_subj": 0.6051282051282051,
+    "precision_subj": 0.5539906103286385,
+    "recall_subj": 0.6666666666666666,
+    "f1_obj": 0.836864406779661,
+    "accuracy": 0.7691154422788605
+  },
+  "dev_calibrated": {
+    "threshold": 0.68,
+    "macro_f1": 0.7362020944741533,
+    "macro_precision": 0.7295226266335457,
+    "macro_recall": 0.7450305545947192,
+    "f1_subj": 0.6203208556149733,
+    "precision_subj": 0.5888324873096447,
+    "recall_subj": 0.655367231638418,
+    "f1_obj": 0.8520833333333333,
+    "accuracy": 0.7871064467766117
+  },
+  "dev_test_default": {
+    "threshold": 0.5,
+    "macro_f1": 0.7744694456656409,
+    "macro_precision": 0.7819306016980436,
+    "macro_recall": 0.7681288032454361,
+    "f1_subj": 0.6641221374045801,
+    "precision_subj": 0.6904761904761905,
+    "recall_subj": 0.6397058823529411,
+    "f1_obj": 0.8848167539267016,
+    "accuracy": 0.8284600389863548
+  },
+  "dev_test_calibrated": {
+    "threshold": 0.68,
+    "macro_f1": 0.767298969072165,
+    "macro_precision": 0.7863408521303258,
+    "macro_recall": 0.7540275393977219,
+    "f1_subj": 0.648,
+    "precision_subj": 0.7105263157894737,
+    "recall_subj": 0.5955882352941176,
+    "f1_obj": 0.8865979381443299,
+    "accuracy": 0.8284600389863548
+  },
+  "test_default": {
+    "threshold": 0.5,
+    "macro_f1": 0.7557100176818488,
+    "macro_precision": 0.7562567210871053,
+    "macro_recall": 0.7551839953271028,
+    "f1_subj": 0.6854460093896714,
+    "precision_subj": 0.6886792452830188,
+    "recall_subj": 0.6822429906542056,
+    "f1_obj": 0.825974025974026,
+    "accuracy": 0.7759197324414716
+  },
+  "test_calibrated": {
+    "threshold": 0.68,
+    "macro_f1": 0.7544789489399821,
+    "macro_precision": 0.7616106971521894,
+    "macro_recall": 0.7495132398753894,
+    "f1_subj": 0.6764705882352942,
+    "precision_subj": 0.711340206185567,
+    "recall_subj": 0.6448598130841121,
+    "f1_obj": 0.8324873096446701,
+    "accuracy": 0.7792642140468228
+  },
+  "scorer_test_output": "INFO : The file is properly formatted\nINFO : Started evaluating results for Task 1...\nINFO : \n            macro-F1: 0.7545\n            macro-P: 0.7616\n            macro-R: 0.7495\n            \n            SUBJ-F1: 0.6765\n            SUBJ-P: 0.7113\n            SUBJ-R: 0.6449\n            \n            accuracy: 0.7793"
+}
