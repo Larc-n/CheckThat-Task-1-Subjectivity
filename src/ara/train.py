@@ -41,7 +41,14 @@ from .features import (
     lexical_normalise,
     load_pos_cache,
 )
+from .losses import build_loss
 from .metrics import compute_metrics, fold_metrics, threshold_predictions
+from .sentiment import (
+    SentimentExtractor,
+    apply_scaler,
+    fit_scaler,
+    load_or_extract,
+)
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -177,12 +184,49 @@ class GatedEncoderClassifier(nn.Module):
         return SequenceClassifierOutput(logits=logits)
 
 
+class ConcatEncoderClassifier(nn.Module):
+    """Encoder [CLS] concatenated with a small dense feature block."""
+
+    def __init__(self, backbone: str, extra_dim: int, dropout: float = 0.2):
+        super().__init__()
+        self.backbone = AutoModel.from_pretrained(backbone)
+        self.config = self.backbone.config
+        hidden = int(self.backbone.config.hidden_size)
+        self.dropout = nn.Dropout(dropout)
+        self.classifier = nn.Linear(hidden + extra_dim, 2)
+
+    def forward(
+        self,
+        input_ids,
+        attention_mask,
+        extra=None,
+        labels=None,
+        **kwargs,
+    ) -> SequenceClassifierOutput:
+        hidden = self.backbone(
+            input_ids=input_ids, attention_mask=attention_mask
+        ).last_hidden_state[:, 0]
+        if extra is None:
+            raise ValueError("concat model requires the extra feature block")
+        logits = self.classifier(self.dropout(torch.cat([hidden, extra], dim=-1)))
+        return SequenceClassifierOutput(logits=logits)
+
+
 def build_model(config: dict, extra_dim: int | None = None):
-    if config.get("features", "none") == "none":
+    feature_mode = config.get("features", "none")
+    if feature_mode == "none":
         model = AutoModelForSequenceClassification.from_pretrained(
             config["backbone"],
             num_labels=2,
             ignore_mismatched_sizes=True,
+        )
+    elif feature_mode == "sentiment":
+        if extra_dim is None:
+            raise ValueError("sentiment branch needs the feature dimension")
+        model = ConcatEncoderClassifier(
+            config["backbone"],
+            extra_dim=extra_dim,
+            dropout=float(config.get("dropout", 0.2)),
         )
     else:
         if extra_dim is None:
@@ -309,9 +353,11 @@ def train_fold(
         if bool(config.get("class_weights", True))
         else None
     )
-    criterion = nn.CrossEntropyLoss(
+    criterion = build_loss(
+        str(config.get("loss", "weighted_ce")),
         weight=weights,
         label_smoothing=float(config.get("label_smoothing", 0.0)),
+        gamma=float(config.get("focal_gamma", 2.0)),
     )
     optimizer = AdamW(
         _optimizer_groups(model, float(config.get("weight_decay", 0.0))),
@@ -414,13 +460,42 @@ def train_fold(
 PREDICT_FILES = {"dev_test": "dev_test_ar.tsv", "test": "test_ar_unlabeled.tsv"}
 
 
-def _feature_setup(config: dict, rows: list[dict], data_dir: str | Path) -> dict | None:
-    if config.get("features", "none") == "none":
+def _feature_setup(
+    config: dict,
+    rows: list[dict],
+    data_dir: str | Path,
+    sentiment_extractor: SentimentExtractor | None = None,
+) -> dict | None:
+    feature_mode = config.get("features", "none")
+    if feature_mode == "none":
         return None
+    if feature_mode == "sentiment":
+        if sentiment_extractor is None:
+            raise ValueError("sentiment features require a sentiment extractor")
+        cache_dir = Path(
+            str(
+                config.get(
+                    "sentiment_cache",
+                    Path(data_dir) / "features" / "sentiment",
+                )
+            )
+        )
+        return {
+            "kind": "sentiment",
+            "values": load_or_extract(
+                rows,
+                str(rows[0]["split"]),
+                sentiment_extractor,
+                cache_dir,
+                batch_size=int(config.get("sentiment_batch_size", 64)),
+                max_len=int(config.get("sentiment_max_len", 256)),
+            ),
+        }
     pos_path = Path(
         str(config.get("pos_cache", Path(data_dir) / "features" / "pos_ar.tsv"))
     )
     return {
+        "kind": "lexical",
         "pos": load_pos_cache(pos_path, [row["row_id"] for row in rows]),
         "cues": cue_matrix(rows),
         "lex_texts": [lexical_normalise(row["sentence"]) for row in rows],
@@ -449,17 +524,25 @@ def _load_checkpoint(path: Path, config: dict, device: torch.device):
     return model
 
 
-def _predict_targets(model, targets, vectorizer, config, tokenizer, device) -> None:
+def _target_extra(target: dict, feature_state: dict | None) -> np.ndarray | None:
+    if feature_state is None:
+        return None
+    features = target["features"]
+    if feature_state["kind"] == "sentiment":
+        return apply_scaler(
+            features["values"], feature_state["mean"], feature_state["std"]
+        )
+    return build_extra_matrix(
+        feature_state["vectorizer"],
+        features["lex_texts"],
+        features["pos"],
+        features["cues"],
+    )
+
+
+def _predict_targets(model, targets, feature_state, config, tokenizer, device) -> None:
     for split, target in targets.items():
-        split_extra = None
-        if vectorizer is not None:
-            split_features = target["features"]
-            split_extra = build_extra_matrix(
-                vectorizer,
-                split_features["lex_texts"],
-                split_features["pos"],
-                split_features["cues"],
-            )
+        split_extra = _target_extra(target, feature_state)
         split_rows = target["rows"]
         dataset = TextDataset(
             target["encodings"],
@@ -503,7 +586,13 @@ def run_cv(
     tokenizer = AutoTokenizer.from_pretrained(config["backbone"], use_fast=True)
     max_len = int(config["max_len"])
     encodings = tokenize_all(tokenizer, texts, max_len)
-    features = _feature_setup(config, rows, data_dir)
+    sentiment_extractor = None
+    if config.get("features", "none") == "sentiment":
+        sentiment_extractor = SentimentExtractor(
+            str(config.get("sentiment_model", "CAMeL-Lab/bert-base-arabic-camelbert-mix-sentiment")),
+            device=str(device),
+        )
+    features = _feature_setup(config, rows, data_dir, sentiment_extractor)
 
     targets = {}
     for split in predict_splits or []:
@@ -513,7 +602,7 @@ def run_cv(
             "encodings": tokenize_all(
                 tokenizer, [preprocess(row["sentence"]) for row in split_rows], max_len
             ),
-            "features": _feature_setup(config, split_rows, data_dir),
+            "features": _feature_setup(config, split_rows, data_dir, sentiment_extractor),
             "prob": np.zeros(len(split_rows), dtype=float),
             "count": 0,
         }
@@ -530,12 +619,18 @@ def run_cv(
         fold_path = run_dir / f"fold{fold}.npz"
         train_indices = np.where(folds != fold)[0]
         valid_indices = np.where(folds == fold)[0]
-        extra = vectorizer = None
+        extra = feature_state = None
         if features is not None:
-            vectorizer = _fit_vectorizer(config, features, train_indices)
-            extra = build_extra_matrix(
-                vectorizer, features["lex_texts"], features["pos"], features["cues"]
-            )
+            if features["kind"] == "sentiment":
+                mean, std = fit_scaler(features["values"][train_indices])
+                extra = apply_scaler(features["values"], mean, std)
+                feature_state = {"kind": "sentiment", "mean": mean, "std": std}
+            else:
+                vectorizer = _fit_vectorizer(config, features, train_indices)
+                extra = build_extra_matrix(
+                    vectorizer, features["lex_texts"], features["pos"], features["cues"]
+                )
+                feature_state = {"kind": "lexical", "vectorizer": vectorizer}
         checkpoint_path = run_dir / "checkpoints" / f"fold{fold}.pt"
         if fold_path.exists() and not force:
             print(f"fold {fold}: existing {fold_path}, skipping", flush=True)
@@ -550,7 +645,7 @@ def run_cv(
             )
             if targets and checkpoint_path.exists():
                 model = _load_checkpoint(checkpoint_path, config, device)
-                _predict_targets(model, targets, vectorizer, config, tokenizer, device)
+                _predict_targets(model, targets, feature_state, config, tokenizer, device)
                 del model
             elif targets:
                 print(f"fold {fold}: checkpoint missing, no target predictions", flush=True)
@@ -581,7 +676,7 @@ def run_cv(
 
         if targets and checkpoint_path.exists():
             model = _load_checkpoint(checkpoint_path, config, device)
-            _predict_targets(model, targets, vectorizer, config, tokenizer, device)
+            _predict_targets(model, targets, feature_state, config, tokenizer, device)
             del model
         elif targets:
             print(f"fold {fold}: checkpoint missing, no target predictions", flush=True)

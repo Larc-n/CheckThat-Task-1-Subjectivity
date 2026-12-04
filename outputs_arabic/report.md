@@ -3,7 +3,7 @@
 **Tugas**: klasifikasi biner tingkat kalimat, `OBJ` (objektif) vs `SUBJ` (subjektif)
 **Bahasa**: Arab (dialek MSA / berita)
 **Metrik utama**: macro-F1
-**Tanggal**: 29 November 2026
+**Tanggal**: 4 Desember 2026
 **Kode dan artefak**: <https://github.com/Larc-n/CheckThat-Task-1-Subjectivity>
 
 ---
@@ -16,21 +16,25 @@ dari `docs/proposal.md`:
 
 1. tiga model encoder Arab (MARBERTv2, AraBERTv2, AraELECTRA) di-fine-tune
    dengan *class-weighted cross-entropy*;
-2. satu cabang fitur leksikal (char TF-IDF, POS Universal Dependencies, dan
-   lexicon cue) digabung lewat *gate* sebagai eksperimen ablasi;
-3. prediksi probabilitas ketiga model digabung dengan *weighted soft voting*;
+2. cabang fitur leksikal (E2), fitur sentimen (E3), dan ablasi loss
+   class-weighted CE versus focal (E4/E5);
+3. prediksi probabilitas model digabung dengan *weighted soft voting* (E6);
 4. ambang keputusan dikalibrasi secara bersarang (*nested*) per fold.
 
 Validasi memakai 5-fold `StratifiedGroupKFold` berkelompok per artikel pada
 gabungan train + dev (2.913 baris, 665 grup artikel). Bobot ensemble dan ambang
-dibekukan sebelum menyentuh data uji. Skor test diambil satu kali.
+dibekukan sebelum menyentuh data uji. E6 dinilai sekali pada test; E3–E5
+masing-masing mendapat satu kali penilaian test setelah konfigurasi dibekukan.
 
 **Hasil utama**
 
 | Sistem | OOF (CV) | dev-test | test |
 |---|---:|---:|---:|
-| MARBERTv2 (model tunggal terbaik) | 0,5674 | — | — |
-| Ensemble MARBERTv2 0,8 + AraELECTRA 0,2, ambang 0,48 | **0,5751** | 0,5350 | **0,5516** |
+| MARBERTv2 (E1a, model tunggal terbaik) | 0,5674 | 0,5269 | — |
+| E3 sentiment concat | 0,5667 | 0,5281 | 0,5299 |
+| E4 weighted CE | 0,5618 | 0,5349 | 0,5144 |
+| E5 focal | 0,5596 | 0,5213 | 0,5249 |
+| E6 ensemble MARBERTv2 0,8 + AraELECTRA 0,2, ambang 0,48 | **0,5751** | 0,5350 | **0,5516** |
 
 Pada ambang netral 0,5, ensemble memperoleh **0,5671** pada test. Target 0,57 di
 awal tidak tercapai pada ambang beku hasil kalibrasi. Tidak ada perubahan ambang
@@ -97,9 +101,11 @@ saat membaca hasil kalibrasi di Bagian 7.
 
 ## 4. Metodologi
 
-Ruang lingkup mengikuti bagian Arab proposal: tanpa cabang sentimen dan tanpa
-focal loss. Fokusnya adalah tiga encoder, cabang leksikal bergerbang, ensemble,
-dan kalibrasi ambang.
+Ruang lingkup memakai rangkaian eksperimen E0–E6: baseline resmi (E0), tiga
+encoder Arab (E1a–E1c), cabang leksikal bergerbang (E2), fitur sentimen (E3),
+ablasi loss class-weighted CE versus focal (E4 dan E5), serta ensemble (E6).
+Semua keputusan metode memakai OOF dan dev-test; test hanya dibaca setelah
+konfigurasi dibekukan.
 
 ### 4.1 Praproses
 
@@ -132,9 +138,9 @@ kebocoran kosakata dari fold validasi.
 
 Semua memakai kepala klasifikasi 2 kelas di atas vektor `[CLS]`.
 
-### 4.4 Cabang gated (eksperimen E4)
+### 4.4 Cabang gated (eksperimen E2)
 
-E4 menambahkan *residual* leksikal yang dikendalikan gate:
+E2 menambahkan *residual* leksikal yang dikendalikan gate:
 
 ```text
 h        = encoder([CLS])                       # hidden_size
@@ -148,7 +154,29 @@ Bias gate diinisialisasi −2,0 agar cabang leksikal mulai dalam keadaan hampir
 tertutup dan hanya terbuka bila benar-benar membantu. Model dilatih penuh
 (end-to-end), termasuk encoder.
 
-### 4.5 Konfigurasi pelatihan
+### 4.5 Fitur sentimen (E3)
+
+E3 memakai tiga fitur beku dari
+`CAMeL-Lab/bert-base-arabic-camelbert-mix-sentiment`:
+
+| Fitur | Keterangan |
+|---|---|
+| polaritas | `p(positive) − p(negative)` |
+| netral | `p(neutral)` |
+| keyakinan | `max(p(positive), p(negative), p(neutral))` |
+
+Fitur diskalakan dengan mean dan standar deviasi fold latih, lalu
+dikonkatenasikan dengan vektor `[CLS]` sebelum kepala klasifikasi. Model
+sentimen tidak dilatih ulang, sehingga tidak ada label sentimen baru.
+
+### 4.6 Ablasi loss (E4 dan E5)
+
+E4 dan E5 memakai MARBERTv2 yang sama, tanpa label smoothing. E4 memakai
+class-weighted cross-entropy; E5 memakai focal loss dengan `gamma=2` dan bobot
+kelas yang sama. Hanya fungsi loss yang berbeda, sehingga selisih macro-F1
+dapat diatribusikan ke focal loss.
+
+### 4.7 Konfigurasi pelatihan
 
 | Parameter | Nilai |
 |---|---|
@@ -162,13 +190,14 @@ tertutup dan hanya terbuka bila benar-benar membantu. Model dilatih penuh
 | Early stopping | patience 2, metrik val macro-F1 |
 | Scheduler | linear warmup 10% |
 | Loss | class-weighted cross-entropy, label smoothing 0,05 |
+| Loss ablation | E4: weighted CE tanpa smoothing; E5: focal `gamma=2` |
 | Gradient clipping | 1,0 |
 
 Probabilitas out-of-fold (OOF) diambil dari epoch terbaik setiap fold
 (berdasarkan macro-F1 validasi fold tersebut). Kalimat terpanjang dalam data
 adalah 106 token, sehingga `max_len=128` tidak memotong satu pun kalimat.
 
-### 4.6 Validasi silang berkelompok
+### 4.8 Validasi silang berkelompok
 
 - `StratifiedGroupKFold`, 5 fold, grup = `article_id`.
 - Data: train + dev digabung = 2.913 baris, 665 grup artikel.
@@ -180,7 +209,7 @@ adalah 106 token, sehingga `max_len=128` tidak memotong satu pun kalimat.
 Validasi berkelompok membuat tugas lebih sulit daripada angka dev publik,
 karena artikel validasi tidak pernah dilihat saat latihan.
 
-### 4.7 Ensemble dan kalibrasi
+### 4.9 Ensemble dan kalibrasi
 
 **Weighted soft voting.** Probabilitas `SUBJ` dari beberapa model digabung:
 
@@ -204,13 +233,14 @@ berasal dari skema ini, bukan dari nilai maksimum pencarian.
 
 **Ambang netral 0,5** selalu dilaporkan sebagai pembanding, sesuai proposal.
 
-### 4.8 Protokol evaluasi dan metrik
+### 4.10 Protokol evaluasi dan metrik
 
 - Metrik: macro-F1 atas `OBJ` dan `SUBJ` (kedua kelas berbobot sama).
 - Interval kepercayaan: bootstrap 2.000 resampel.
 - Uji signifikansi: paired bootstrap dan McNemar terhadap model tunggal terbaik.
 - Dev-test dinilai **sekali** setelah bobot dan ambang dibekukan.
-- Test dinilai **sekali** pada akhir, setelah keputusan metode selesai.
+- E3–E5 dinilai sekali pada test setelah konfigurasi dibekukan; tidak ada
+  pemilihan model atau ambang memakai label test.
 - Semua prediksi diverifikasi sejajar baris dengan berkas label sebelum dinilai.
 
 ---
@@ -227,11 +257,17 @@ flowchart TD
     C --> E["Fine-tune MARBERTv2<br/>5 fold"]
     C --> F["Fine-tune AraBERTv2<br/>5 fold"]
     C --> G["Fine-tune AraELECTRA<br/>5 fold"]
-    D --> H["E4: cabang gated<br/>MARBERTv2 + gate"]
+    D --> H["E2: cabang gated<br/>MARBERTv2 + gate"]
+    C --> S["E3: fitur sentimen<br/>CAMeL 3D + concat"]
+    E --> S
+    C --> L["E4/E5: ablasi loss<br/>weighted CE vs focal"]
+    E --> L
     E --> I["OOF 2.913 + prediksi dev-test/test"]
     F --> I
     G --> I
     H --> I
+    S --> I
+    L --> I
     I --> J["Grid bobot simplex<br/>step 0,05"]
     J --> K["Ambang bersarang per fold<br/>0,30–0,70 · step 0,01"]
     K --> L["Bekukan bobot 0,8/0,2<br/>dan median ambang 0,48"]
@@ -241,7 +277,7 @@ flowchart TD
     N --> O
 ```
 
-### 5.2 Arsitektur cabang gated (E4)
+### 5.2 Arsitektur cabang gated (E2)
 
 ```mermaid
 flowchart LR
@@ -262,7 +298,20 @@ flowchart LR
     FUSE --> CLF["Classifier<br/>OBJ / SUBJ"]
 ```
 
-### 5.3 Protokol evaluasi satu kali
+### 5.3 Fitur sentimen dan ablasi loss
+
+E3 menambahkan tiga fitur sentimen beku ke vektor `[CLS]`:
+
+```text
+sent   = [p_pos − p_neg, p_neutral, max_prob]   # CAMeL sentiment, 3 dimensi
+logits = Linear_{hidden+3→2}([CLS; sent])
+```
+
+Skaler fit hanya pada fold latih. E4 dan E5 memakai arsitektur yang sama
+dengan E1a; perbedaannya hanya class-weighted CE (E4) versus focal loss
+(`gamma=2`, E5), keduanya tanpa label smoothing.
+
+### 5.4 Protokol evaluasi dan test terkunci
 
 ```mermaid
 flowchart TD
@@ -272,9 +321,11 @@ flowchart TD
     CH --> TH["Median ambang fold<br/>= 0,48"]
     TH --> FZ["Bekukan artefak"]
     FZ --> DT["dev-test 748 baris<br/>dinilai sekali"]
-    FZ --> TS["test 1.036 baris<br/>dinilai sekali"]
+    FZ --> TS["E6 test 1.036 baris<br/>dinilai sekali"]
+    FZ --> AB["E3–E5 test 1.036 baris<br/>satu kali setelah freeze"]
     DT --> RP["artifacts/ara/reports/ensemble.md"]
     TS --> RP
+    AB --> RP
 ```
 
 ---
@@ -295,14 +346,14 @@ tabel ablasi CV, bukan sebagai baris baseline resmi.
 | dev-test (748) | 0,5306 | 0,5042 | 0,4648 | 0,5511 | 0,5321 |
 | test (1.036) | 0,5045 | 0,3571 | 0,3103 | 0,4207 | 0,5483 |
 
-Baseline ini menjadi batas bawah resmi. Pada test, seluruh backbone dan
-ensemble dibandingkan dengan angka 0,5045.
+Baseline ini menjadi batas bawah resmi. Pada test, E3–E5 dan ensemble E6
+dibandingkan dengan angka 0,5045; E1a–E1c tidak dinilai ulang pada test.
 
 ### 6.2 Hasil per backbone
 
 Macro-F1 validasi per fold (ambang 0,5):
 
-| Fold | AraBERTv2 | MARBERTv2 | AraELECTRA |
+| Fold | AraBERTv2 (E1b) | MARBERTv2 (E1a) | AraELECTRA (E1c) |
 |---|---:|---:|---:|
 | 0 | 0,5246 | 0,5696 | 0,5444 |
 | 1 | 0,5352 | 0,5515 | 0,5169 |
@@ -318,9 +369,9 @@ MARBERTv2 adalah model tunggal terbaik. Rentang antar-fold besar
 (0,52–0,60), menandakan variansi fold nyata; perbedaan di bawah ±0,02 tidak
 boleh dianggap bukti kuat.
 
-### 6.3 Ablasi cabang gated (E4)
+### 6.3 Ablasi cabang gated (E2)
 
-E4 dilatih pada Kaggle T4 (12,7 menit untuk 5 fold).
+E2 dilatih pada Kaggle T4 (12,7 menit untuk 5 fold).
 
 | Fold | Macro-F1 |
 |---|---:|
@@ -332,11 +383,39 @@ E4 dilatih pada Kaggle T4 (12,7 menit untuk 5 fold).
 | **OOF** | **0,5565** |
 
 Rata-rata gate pada data validasi ≈ **0,12** (skala 0–1). Artinya model belajar
-menutup cabang leksikal hampir sepanjang waktu. E4 **tidak** mengalahkan
+menutup cabang leksikal hampir sepanjang waktu. E2 **tidak** mengalahkan
 MARBERTv2 biasa (0,5674): selisih −0,011. Cabang TF-IDF/POS/cue tidak memberi
 informasi tambahan yang tidak sudah ditangkap encoder.
 
-### 6.4 Ensemble
+### 6.4 Fitur sentimen dan ablasi loss (E3–E5)
+
+E3, E4, dan E5 memakai MARBERTv2 pada fold yang sama. E4 adalah kontrol
+class-weighted CE tanpa smoothing; E3 menambahkan tiga fitur sentimen; E5
+mengganti loss dengan focal. Test dinilai pada ambang 0,5.
+
+| Eksperimen | OOF | Nested OOF | Dev-test | Test | Test SUBJ-F1 | T* |
+|---|---:|---:|---:|---:|---:|---:|
+| E3 sentiment concat | 0,5667 | 0,5631 | 0,5281 | 0,5299 | 0,4037 | 0,50 |
+| E4 weighted CE | 0,5618 | 0,5587 | 0,5349 | 0,5144 | 0,4454 | 0,49 |
+| E5 focal | 0,5596 | 0,5596 | 0,5213 | 0,5249 | 0,4634 | 0,50 |
+
+Perbandingan berpasangan:
+
+| Perbandingan | Split | Delta | CI 95% | p |
+|---|---|---:|---:|---:|
+| E3 vs E4 | OOF nested | +0,0048 | [−0,0141; +0,0236] | 0,625 |
+| E3 vs E4 | dev-test | −0,0065 | [−0,0331; +0,0205] | 0,637 |
+| E3 vs E4 | test | +0,0156 | [−0,0071; +0,0393] | 0,185 |
+| E5 vs E4 | OOF nested | +0,0009 | [−0,0170; +0,0189] | 0,924 |
+| E5 vs E4 | dev-test | −0,0132 | [−0,0388; +0,0127] | 0,333 |
+| E5 vs E4 | test | +0,0103 | [−0,0096; +0,0309] | 0,325 |
+
+Tidak ada bukti bahwa fitur sentimen atau focal loss menaikkan macro-F1.
+E3 sedikit di atas E4 pada OOF dan test, tetapi lebih rendah pada dev-test dan
+selisihnya berada di dalam noise fold. E5 juga tidak konsisten: +0,0103 pada
+test, tetapi −0,0132 pada dev-test; delta OOF bersarang hanya +0,0009.
+
+### 6.5 Ensemble
 
 Pencarian bobot pada OOF memilih:
 
@@ -345,7 +424,7 @@ Pencarian bobot pada OOF memilih:
 | MARBERTv2 | 0,80 |
 | AraELECTRA | 0,20 |
 | AraBERTv2 | 0,00 |
-| E4 gated | 0,00 |
+| E2 gated | 0,00 |
 
 Ambang hasil median lima fold: **0,48**. Perbedaan prediksi MARBERTv2 vs
 AraELECTRA pada OOF: 27,7%, cukup beragam untuk saling melengkapi.
@@ -374,7 +453,13 @@ Perbandingan dengan MARBERTv2 pada ambang yang sama (0,48):
 Terhadap MARBERTv2 pada ambang terbaiknya (t=0,5, 0,5674), keunggulan ensemble
 menjadi +0,0077.
 
-### 6.5 Dev-test dan test
+Terhadap baseline E0 pada test, ensemble E6 (ambang 0,48) memperoleh
+**+0,0473** (CI 95% [+0,0079; +0,0869], p = 0,013). Pada ambang 0,5 untuk
+keduanya, selisihnya **+0,0629** (CI 95% [+0,0221; +0,1031], p = 0,002).
+Ini bukti bahwa variasi arsitektur dan ensemble mengalahkan baseline resmi,
+bukan hanya perbedaan satu split.
+
+### 6.6 Dev-test dan test
 
 | Split | t=0,5 | Ambang beku 0,48 | CI 95% (0,48) |
 |---|---:|---:|---:|
@@ -403,7 +488,7 @@ test       [[377, 350],
 
 Akurasi: dev-test 54,4%, test 56,4%.
 
-### 6.6 Catatan penting tentang angka test
+### 6.7 Catatan penting tentang angka test
 
 1. **Ambang 0,48 lebih buruk dari 0,5 pada test** (0,5516 vs 0,5671), walau
    lebih baik pada CV (0,5751 vs 0,5628). Ambang tetap dipakai apa adanya
@@ -415,6 +500,9 @@ Akurasi: dev-test 54,4%, test 56,4%.
    split tunggal. CI kedua split saling tumpang tindih.
 3. **Target 0,57 tidak tercapai** pada ambang beku. Pada t=0,5 angkanya 0,5671,
    masih di bawah target dan di dalam rentang noise.
+4. **E3–E5 dinilai pada t=0,5** untuk ablasi fitur/loss. Kalibrasi ambang tidak
+   diterapkan pada ketiganya agar perbandingan tidak dicampur dengan perbedaan
+   threshold.
 
 ---
 
@@ -444,10 +532,25 @@ latihan. Dua kemungkinan:
 - fitur TF-IDF 5.000 dimensi relatif renggang dan proyeksinya ke 64 dimensi
   kehilangan detail.
 
-Hasilnya konsisten: E4 lebih buruk 0,011 dari MARBERTv2 biasa. Ini temuan
+Hasilnya konsisten: E2 lebih buruk 0,011 dari MARBERTv2 biasa. Ini temuan
 negatif yang valid, bukan bug: gate memang belajar menolak cabang tersebut.
 
-### 7.3 Mengapa ensemble membantu
+### 7.3 Mengapa sentimen dan focal tidak membantu
+
+E3 tidak memberi kenaikan yang konsisten. Fitur sentimen dari model CAMeL
+memberi sinyal polaritas, tetapi label subjektivitas berita tidak identik
+dengan polaritas: kalimat faktual dapat memuat kata negatif, dan kutipan
+subjektif dapat memuat kata netral. Delta E3 vs E4 hanya +0,0048 pada OOF
+(p = 0,625) dan berubah tanda pada dev-test, sehingga tidak ada bukti efek.
+
+Focal loss juga tidak membantu. E5 dan E4 memakai arsitektur, bobot kelas, dan
+fold yang sama; satu-satunya perbedaan adalah focal `gamma=2`. Delta OOF
++0,0009 (p = 0,924), dev-test −0,0132, dan test +0,0103 (p = 0,325). Focal
+menurunkan bobot contoh yang sudah mudah, tetapi pada data ini contoh sulit
+didominasi label noise (kappa 0,538), bukan imbalance yang bisa diperbaiki
+dengan focal.
+
+### 7.4 Mengapa ensemble membantu
 
 MARBERTv2 dan AraELECTRA membuat kesalahan yang berbeda pada 27,7% baris OOF.
 Pada ambang yang sama (0,48), kombinasi 0,8/0,2 menaikkan macro-F1 dari 0,5596
@@ -458,7 +561,7 @@ seimbang. Uji McNemar menunjukkan pola ini bukan kebetulan (p = 0,001).
 Namun ensemble tidak menyelesaikan masalah utama: kelas SUBJ tetap lemah
 (precision/recall sekitar 0,5).
 
-### 7.4 Variansi dan noise label
+### 7.5 Variansi dan noise label
 
 Kappa 0,538 berarti sebagian perbedaan label antar-anotator tidak dapat
 dipelajari model. Perbedaan 0,01–0,02 antar-konfigurasi berada di dalam
@@ -507,11 +610,14 @@ dipakai** untuk submission. Perlu diperbaiki sebelum dipakai ulang.
 
 ### 9.2 Keterbatasan lain
 
-- **Satu kali baca test**: hasil test adalah satu sampel 1.036 baris; CI 95%
-  selebar ±0,028.
+- **Baca test terkunci**: E6 adalah sistem final dan dinilai sekali; E3–E5
+  masing-masing mendapat satu kali penilaian test setelah konfigurasi dibekukan.
+  Tidak ada pemilihan model atau ambang memakai test.
 - **Tanpa seed averaging**: dipertimbangkan dan ditolak agar tetap sesuai
   proposal. Ini sumber variansi yang bisa dikurangi di masa depan.
 - **Ambang tidak sadar-prior**: sumber utama penurunan performa test.
+- **Sentimen domain mismatch**: model CAMeL dilatih pada data sentimen umum,
+  bukan berita Arab; ini dapat menjelaskan hasil E3 yang datar.
 - **POS cache** dibuat sekali dengan CAMeL Tools; kesalahan tagging ikut
   terbawa.
 - **Label noise**: kappa 0,538 membatasi plafon realistis.
@@ -526,15 +632,15 @@ dipakai** untuk submission. Perlu diperbaiki sebelum dipakai ulang.
 
 | Komponen | Versi |
 |---|---|
-| Python | 3.12.15 |
-| torch | 2.15.0 (lokal, MPS) / 2.11.0+cu130 (Kaggle, CUDA) |
-| transformers | 5.24.1 |
-| scikit-learn | 1.9.1 |
+| Python | 3.12.15 (lokal) / 3.13.16 (Kaggle) |
+| torch | 2.15.0 (lokal, MPS) / 2.11.0+cu130 (Kaggle, CUDA 13.0) |
+| transformers | 5.24.1 (lokal) / 5.20.2 (Kaggle) |
+| scikit-learn | 1.9.1 (lokal) / 1.6.1 (Kaggle) |
 | pandas | 3.1.1 |
-| numpy | 2.5.5 |
+| numpy | 2.5.5 (lokal) / 2.1.3 (Kaggle) |
 
-Perangkat: Apple M1 (MPS) untuk sebagian besar backbone; Kaggle T4 untuk E4.
-GPU quota Kaggle: 30 jam/minggu; terpakai ±0,25 jam.
+Perangkat: Apple M1 (MPS) untuk sebagian besar backbone; Kaggle T4 untuk E2 dan E3–E5.
+GPU quota Kaggle: 30 jam/minggu; terpakai ±0,85 jam untuk E3–E5.
 
 ### 10.2 Perintah utama
 
@@ -552,9 +658,22 @@ python -m src.ara.cli train \
   --config configs/ara/marbert.yaml --name e2_marbert_local \
   --predict-splits dev_test,test
 
-# E4 gated (lokal atau kernel Kaggle)
+# E2 gated (lokal atau kernel Kaggle)
 python -m src.ara.cli train \
   --config configs/ara/gated_marbert.yaml --name e4_gated \
+  --predict-splits dev_test,test
+
+# E3 fitur sentimen
+python -m src.ara.cli train \
+  --config configs/ara/e3_sent.yaml --name e3_sent \
+  --predict-splits dev_test,test
+
+# E4/E5 ablasi loss
+python -m src.ara.cli train \
+  --config configs/ara/e4_wce.yaml --name e4_wce \
+  --predict-splits dev_test,test
+python -m src.ara.cli train \
+  --config configs/ara/e5_focal.yaml --name e5_focal \
   --predict-splits dev_test,test
 
 # Ensemble, tanpa membuka label test
@@ -568,6 +687,7 @@ python -m src.ara.cli final \
 
 # Tabel CV, ablasi, analisis galat, publikasi
 python -m src.ara.cli report --reference a1_sbert
+python scripts/score_e_ara.py
 python -m src.ara.cli error-analysis
 python scripts/export_outputs_ara.py
 ```
@@ -578,13 +698,18 @@ python scripts/export_outputs_ara.py
 |---|---|
 | `data/arabic/folds.csv` | fold beku 5-fold |
 | `data/arabic/features/pos_ar.tsv` | cache POS 17 tag, 5.733 baris |
+| `data/arabic/features/sentiment/` | cache fitur sentimen CAMeL untuk E3 |
 | `artifacts/ara/baselines/summary.json` | baseline resmi dev/dev-test/test + referensi OOF |
 | `artifacts/ara/runs/e2_*/` | OOF, prediksi dev-test/test, checkpoint per fold |
-| `artifacts/ara/runs/e4_gated/` | hasil E4 dari Kaggle |
+| `artifacts/ara/runs/e4_gated/` | hasil E2 dari Kaggle |
+| `artifacts/ara/runs/e3_sent/` | hasil E3 fitur sentimen |
+| `artifacts/ara/runs/e4_wce/`, `e5_focal/` | hasil ablasi loss E4/E5 |
 | `artifacts/ara/ensemble/ensemble.json` | bobot, ambang, metrik, CI, prior variant |
 | `artifacts/ara/ensemble/task1_mono_arabic.tsv` | submission 1.036 baris |
 | `artifacts/ara/reports/cv_results.csv` | tabel CV semua eksperimen |
 | `artifacts/ara/reports/ablation.md` | tabel ablasi + uji signifikansi |
+| `outputs_arabic/e_results.csv` | metrik split E3–E5 |
+| `outputs_arabic/e_comparisons.csv` | paired bootstrap E3/E4/E5 dan E6 vs E0 |
 | `artifacts/ara/reports/ensemble.md` | ringkasan ensemble |
 | `artifacts/ara/reports/error_analysis.md` / `.tsv` | 100 galat teratas |
 | `outputs_arabic/` | tabel ringkas, metrik, prediksi, laporan yang dipublikasikan |

@@ -1,0 +1,4 @@
+Kode,Model,T*,OOF Macro-F1,Nested OOF Macro-F1,Dev Macro-F1,Dev-Test Macro-F1,Test Macro-F1,Test SUBJ-F1,Test SUBJ-P,Test SUBJ-R,Test Accuracy
+E3,E3 MARBERTv2 + 3D sentiment concat,0.50,0.5667,0.5631,,0.5281,0.5299,0.4037,0.3408,0.4951,0.5637
+E4,E4 MARBERTv2 + class-weighted CE (no smoothing),0.49,0.5618,0.5587,,0.5349,0.5144,0.4454,0.3414,0.6408,0.5241
+E5,E5 MARBERTv2 + focal loss (gamma=2),0.50,0.5596,0.5596,,0.5213,0.5249,0.4634,0.3524,0.6764,0.5328

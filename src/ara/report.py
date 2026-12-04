@@ -18,17 +18,20 @@ from .metrics import (
 )
 
 DESCRIPTIONS = {
-    "a1_sbert": "Baseline SBERT + logistic regression (grouped OOF)",
-    "e2_marbert": "E2 MARBERTv2, class-weighted CE",
-    "e2_arabert": "E2 AraBERTv2, class-weighted CE",
-    "e2_araelectra": "E2 AraELECTRA, class-weighted CE",
-    "e2_marbert_local": "E2 MARBERTv2, local MPS",
-    "e2_arabert_local": "E2 AraBERTv2, local MPS",
-    "e2_araelectra_local": "E2 AraELECTRA, local MPS",
-    "e4_gated": "E4 best backbone + gated TF-IDF/POS/cue branch",
-    "a1_no_gate": "A1 E4 with gate forced to zero at inference",
-    "a2_concat": "A2 best backbone + plain concatenation, no gate",
-    "a3_tfidf": "A3 best backbone + char TF-IDF only",
+    "a1_sbert": "E0 baseline SBERT + logistic regression (grouped OOF)",
+    "e2_marbert": "E1a MARBERTv2, class-weighted CE",
+    "e2_arabert": "E1b AraBERTv2, class-weighted CE",
+    "e2_araelectra": "E1c AraELECTRA, class-weighted CE",
+    "e2_marbert_local": "E1a MARBERTv2, local MPS",
+    "e2_arabert_local": "E1b AraBERTv2, local MPS",
+    "e2_araelectra_local": "E1c AraELECTRA, local MPS",
+    "e4_gated": "E2 MARBERTv2 + gated TF-IDF/POS/cue branch",
+    "e3_sent": "E3 MARBERTv2 + 3D sentiment concat",
+    "e4_wce": "E4 MARBERTv2 + class-weighted CE (no smoothing)",
+    "e5_focal": "E5 MARBERTv2 + focal loss (gamma=2)",
+    "a1_no_gate": "E2 with gate forced to zero at inference",
+    "a2_concat": "MARBERTv2 + plain concatenation, no gate",
+    "a3_tfidf": "MARBERTv2 + char TF-IDF only",
 }
 
 
@@ -61,6 +64,8 @@ def load_experiments(output_dir: str | Path) -> dict[str, dict]:
     if baseline_dir.exists():
         for path in sorted(baseline_dir.glob("*.npz")):
             data = np.load(path, allow_pickle=True)
+            if not {"y", "prob", "folds"}.issubset(data.files):
+                continue
             experiments[path.stem] = {
                 "y": data["y"],
                 "prob": data["prob"],

@@ -1,0 +1,4 @@
+backbone: UBC-NLP/MARBERTv2
+class_weights: true
+loss: weighted_ce
+label_smoothing: 0.0

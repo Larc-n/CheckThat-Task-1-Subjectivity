@@ -33,10 +33,15 @@ SUMMARY_HEADER = [
     "Test Accuracy",
 ]
 RUN_LABELS = {
-    "e2_marbert_local": ("E2", "MARBERTv2"),
-    "e2_arabert_local": ("E2", "AraBERTv2"),
-    "e2_araelectra_local": ("E2", "AraELECTRA"),
-    "e4_gated": ("E4", "MARBERTv2 + gated TF-IDF/POS/cue branch"),
+    "e2_marbert_local": ("E1a", "MARBERTv2"),
+    "e2_arabert_local": ("E1b", "AraBERTv2"),
+    "e2_araelectra_local": ("E1c", "AraELECTRA"),
+    "e4_gated": ("E2", "MARBERTv2 + gated TF-IDF/POS/cue branch"),
+}
+EXTRA_RUNS = {
+    "e3_sent": "MARBERTv2 + 3D sentiment concat",
+    "e4_wce": "MARBERTv2 + class-weighted CE (no smoothing)",
+    "e5_focal": "MARBERTv2 + focal loss (gamma=2)",
 }
 
 
@@ -181,7 +186,7 @@ def main() -> int:
         test = baseline_splits.get("test", {})
         rows.append(
             [
-                "Baseline",
+                "E0",
                 "SBERT + Logistic Regression",
                 "-",
                 "",
@@ -233,11 +238,31 @@ def main() -> int:
             ]
         )
 
+    e_results = out / "e_results.csv"
+    if e_results.exists():
+        with e_results.open(newline="", encoding="utf-8") as handle:
+            for record in csv.DictReader(handle):
+                rows.append(
+                    [
+                        record["Kode"],
+                        record["Model"],
+                        record["T*"],
+                        record["OOF Macro-F1"],
+                        "",
+                        record["Dev-Test Macro-F1"],
+                        record["Test Macro-F1"],
+                        record["Test SUBJ-F1"],
+                        record["Test SUBJ-P"],
+                        record["Test SUBJ-R"],
+                        record["Test Accuracy"],
+                    ]
+                )
+
     final = split_metrics.get("test", {}).get("calibrated", {})
     dev_final = split_metrics.get("dev_test", {}).get("calibrated", {})
     rows.append(
         [
-            "Final",
+            "E6",
             "MARBERTv2 0.8 + AraELECTRA 0.2 soft vote",
             f"{threshold:.2f}",
             _fmt(oof_metrics["t05"]["macro_f1"]),
@@ -269,10 +294,17 @@ def main() -> int:
     official = source / "ensemble" / "task1_mono_arabic.tsv"
     if official.exists():
         _write_header_predictions(official, out / "preds" / "task1_mono_arabic.tsv")
-    for name in RUN_LABELS:
+    for name in (*RUN_LABELS, *EXTRA_RUNS):
         pred = source / "runs" / name / "pred_dev_test.tsv"
         if pred.exists():
             shutil.copyfile(pred, out / "dev_test" / f"{name}.tsv")
+        for split in ("dev_test", "test"):
+            prob_path = source / "runs" / name / f"pred_{split}.npz"
+            if prob_path.exists():
+                np.save(
+                    out / "probs" / f"{name}_{split}_probs.npy",
+                    np.load(prob_path)["prob"],
+                )
 
     for split, target in (("dev_test", "ensemble_dev_test_probs.npy"), ("test", "ensemble_test_probs.npy")):
         prob_path = source / "ensemble" / f"pred_{split}_probs.npz"

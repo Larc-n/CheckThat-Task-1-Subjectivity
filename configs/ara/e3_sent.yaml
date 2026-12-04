@@ -1,0 +1,6 @@
+backbone: UBC-NLP/MARBERTv2
+features: sentiment
+sentiment_model: CAMeL-Lab/bert-base-arabic-camelbert-mix-sentiment
+class_weights: true
+loss: weighted_ce
+label_smoothing: 0.0

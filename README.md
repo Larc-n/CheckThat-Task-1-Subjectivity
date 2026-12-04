@@ -83,7 +83,7 @@ Full tables, probabilities, figures, and metric JSONs are in
 
 ### Arabic (monolingual)
 
-Final system: soft vote of MARBERTv2 (weight 0.8) and AraELECTRA (weight 0.2),
+Final system (E6): soft vote of MARBERTv2 (weight 0.8) and AraELECTRA (weight 0.2),
 both fine-tuned with class-weighted cross-entropy on `train + dev`. The decision
 threshold 0.48 is the median of five nested out-of-fold thresholds, frozen before
 the test labels were read.
@@ -94,22 +94,29 @@ the test labels were read.
 | `dev-test` (748) | 0.5350 | 0.4697 |
 | `test` (1,036) | **0.5516** (0.5671 at t=0.5) | 0.4781 |
 
-Model comparison on dev-test (t=0.5); OOF is grouped 5-fold:
+E-series comparison on dev-test (t=0.5); OOF is grouped 5-fold:
 
 | ID | Encoder | OOF Macro-F1 | Dev-test Macro-F1 |
 |---|---|---:|---:|
-| Baseline | SBERT + Logistic Regression | — | 0.5306 |
-| E2 | MARBERTv2 | **0.5674** | 0.5269 |
-| E2 | AraBERTv2 | 0.5553 | 0.5421 |
-| E2 | AraELECTRA | 0.5469 | 0.5525 |
-| E4 | MARBERTv2 + gated TF-IDF/POS/cue branch | 0.5565 | 0.5301 |
+| E0 | SBERT + Logistic Regression | — | 0.5306 |
+| E1a | MARBERTv2 | **0.5674** | 0.5269 |
+| E1b | AraBERTv2 | 0.5553 | 0.5421 |
+| E1c | AraELECTRA | 0.5469 | 0.5525 |
+| E2 | MARBERTv2 + gated TF-IDF/POS/cue branch | 0.5565 | 0.5301 |
+| E3 | MARBERTv2 + 3D sentiment concat | 0.5667 | 0.5281 |
+| E4 | MARBERTv2 + class-weighted CE (no smoothing) | 0.5618 | 0.5349 |
+| E5 | MARBERTv2 + focal loss (γ=2) | 0.5596 | 0.5213 |
 
 The ensemble beats MARBERTv2 alone in all five folds (mean +0.0193; paired
 bootstrap 95% CI [0.0042, 0.0276], p = 0.005; McNemar p = 0.001). The official
 baseline (SBERT + LR, train only, t=0.5) scores 0.5027 on dev, 0.5306 on
-dev-test, and 0.5045 on test. The gated lexical branch learns to stay almost
-closed (mean gate ≈ 0.12) and does not improve on plain MARBERTv2, so it is kept
-as a negative result. Full tables, metrics, and predictions are in
+dev-test, and 0.5045 on test. On test, E6 reaches 0.5516 at its frozen threshold;
+the paired gain over E0 is +0.0473 (95% CI [0.0079, 0.0869], p = 0.013).
+
+E2, E3, and E5 are negative or flat results. The gate stays near 0.12 and E2
+scores 0.5565 OOF, below plain MARBERTv2. E3 sentiment adds only +0.0048 OOF
+over E4 (p = 0.625) and changes sign on dev-test. E5 focal is +0.0009 OOF over
+E4 (p = 0.924). Full tables, metrics, and predictions are in
 [`outputs_arabic/`](outputs_arabic/).
 
 ---
@@ -148,15 +155,19 @@ as a negative result. Full tables, metrics, and predictions are in
 │   ├── cli.py                 # audit / baselines / train / final / report / error-analysis
 │   ├── data.py                # TSV loading, SHA-256 audit, grouped folds
 │   ├── features.py            # char TF-IDF, UD POS rates, stance cues
-│   ├── train.py               # grouped 5-fold fine-tuning and gated head
+│   ├── train.py               # grouped 5-fold fine-tuning, gated/sentiment heads
+│   ├── losses.py              # class-weighted CE and focal loss
+│   ├── sentiment.py           # frozen Arabic sentiment features (E3)
 │   ├── calibration.py         # nested threshold search and prior estimate
 │   ├── ensemble.py            # simplex weights, soft voting, significance
 │   ├── metrics.py             # macro-F1, bootstrap, McNemar
 │   ├── baselines.py           # official SBERT + LR baseline and grouped OOF
 │   └── report.py              # CV and ablation tables
 ├── configs/eng/               # base config, per-backbone and ablation configs
-├── configs/ara/               # base config, three backbones, gated variants
-├── scripts/                   # ensemble, error analysis, export helpers
+├── configs/ara/               # base config, backbones, gated/sentiment/loss variants
+├── scripts/                   # ensemble, error analysis, export, Kaggle helpers
+│   ├── score_e_ara.py         # E3–E5 metrics and paired comparisons
+│   └── kaggle_ara_e/          # one-session Kaggle kernel for E3–E5
 │
 ├── baseline/                  # organizer baseline (SBERT + Logistic Regression)
 ├── scorer/                    # organizer official scorer
@@ -172,7 +183,9 @@ as a negative result. Full tables, metrics, and predictions are in
 │   ├── dev_test/              # per-model dev-test predictions
 │   └── probs/                 # final test probabilities
 ├── outputs_arabic/            # published Arabic results
-│   ├── summary_results.csv    # baseline, backbones, gated ablation, ensemble
+│   ├── summary_results.csv    # E0–E6 comparison table
+│   ├── e_results.csv          # E3–E5 split metrics
+│   ├── e_comparisons.csv      # paired comparisons for E3–E5
 │   ├── ablation_results.csv   # CV table per experiment
 │   ├── metrics/               # baseline, OOF, dev-test, and test metric JSON
 │   ├── preds/                 # submission predictions

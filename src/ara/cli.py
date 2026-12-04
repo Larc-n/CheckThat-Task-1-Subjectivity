@@ -134,11 +134,19 @@ def cmd_baselines(args: argparse.Namespace) -> int:
     probabilities = run_sbert_official(labeled, embeddings)
     split_metrics = {}
     for split in EVAL_SPLITS:
+        rows_split = labeled[split]
         labels = np.array(
-            [LABEL2ID[row["label"]] for row in labeled[split]]
+            [LABEL2ID[row["label"]] for row in rows_split]
         )
         split_metrics[split] = compute_metrics(
             labels, threshold_predictions(probabilities[split], 0.5)
+        )
+        np.savez_compressed(
+            output_dir / f"a1_sbert_{split}.npz",
+            row_ids=np.array([row["row_id"] for row in rows_split]),
+            sentence_ids=np.array([row["sentence_id"] for row in rows_split]),
+            y=labels,
+            prob=probabilities[split],
         )
 
     summary = {

@@ -1,0 +1,15 @@
+{
+  "id": "danarfthr/checkthat-arabic-e",
+  "title": "Checkthat Arabic E",
+  "code_file": "run.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": true,
+  "dataset_sources": [
+    "danarfthr/checkthat-ara-e-bundle"
+  ],
+  "competition_sources": [],
+  "kernel_sources": []
+}
