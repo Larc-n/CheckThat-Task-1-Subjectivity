@@ -283,15 +283,20 @@ flowchart TD
 
 ### 6.1 Baseline
 
-| Sistem | Macro-F1 OOF (t=0,5) | Nested |
-|---|---:|---:|
-| A0 mayoritas (`OBJ` semua) | 0,3626 | 0,3626 |
-| E1 SentenceBERT + logistic regression | 0,5007 | 0,4977 |
-| Kontrol char TF-IDF + logistic regression | 0,5304 | 0,5333 |
+Baseline resmi mengikuti bahasa lain: `paraphrase-multilingual-MiniLM-L12-v2`
++ `LogisticRegression(class_weight="balanced")`, dilatih pada `train` (2.446
+baris) saja dan dievaluasi pada ambang 0,5. Model yang sama juga dijalankan
+dengan 5-fold grouped OOF; angka OOF itu hanya dipakai sebagai pembanding pada
+tabel ablasi CV, bukan sebagai baris baseline resmi.
 
-Baseline mayoritas hanya 0,3626 karena macro-F1 memberi bobot sama pada kelas
-minoritas. Kontrol TF-IDF (0,5304) lebih kuat dari SentenceBERT, sehingga
-encoder harus mengalahkan angka ini untuk dianggap berguna.
+| Split | Macro-F1 | SUBJ-F1 | SUBJ-P | SUBJ-R | Akurasi |
+|---|---:|---:|---:|---:|---:|
+| dev (467) | 0,5027 | 0,4665 | 0,4353 | 0,5025 | 0,5054 |
+| dev-test (748) | 0,5306 | 0,5042 | 0,4648 | 0,5511 | 0,5321 |
+| test (1.036) | 0,5045 | 0,3571 | 0,3103 | 0,4207 | 0,5483 |
+
+Baseline ini menjadi batas bawah resmi. Pada test, seluruh backbone dan
+ensemble dibandingkan dengan angka 0,5045.
 
 ### 6.2 Hasil per backbone
 
@@ -539,6 +544,9 @@ cd /path/to/CheckThat-Task-1-Subjectivity
 # Audit data dan fold beku
 python -m src.ara.cli audit
 
+# Baseline resmi SBERT + LR (train-only; OOF tetap disimpan sebagai referensi CV)
+python -m src.ara.cli baselines
+
 # Backbone (contoh MARBERTv2; ulangi untuk AraBERTv2 dan AraELECTRA)
 python -m src.ara.cli train \
   --config configs/ara/marbert.yaml --name e2_marbert_local \
@@ -570,6 +578,7 @@ python scripts/export_outputs_ara.py
 |---|---|
 | `data/arabic/folds.csv` | fold beku 5-fold |
 | `data/arabic/features/pos_ar.tsv` | cache POS 17 tag, 5.733 baris |
+| `artifacts/ara/baselines/summary.json` | baseline resmi dev/dev-test/test + referensi OOF |
 | `artifacts/ara/runs/e2_*/` | OOF, prediksi dev-test/test, checkpoint per fold |
 | `artifacts/ara/runs/e4_gated/` | hasil E4 dari Kaggle |
 | `artifacts/ara/ensemble/ensemble.json` | bobot, ambang, metrik, CI, prior variant |

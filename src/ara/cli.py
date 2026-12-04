@@ -9,7 +9,13 @@ from pathlib import Path
 
 import numpy as np
 
-from .baselines import evaluate_and_save, run_majority, run_sbert, run_tfidf
+from .baselines import (
+    EVAL_SPLITS,
+    encode_sbert,
+    evaluate_and_save,
+    run_sbert_official,
+    run_sbert_oof,
+)
 from .data import (
     ID2LABEL,
     LABEL2ID,
@@ -103,55 +109,58 @@ def cmd_baselines(args: argparse.Namespace) -> int:
     rows, folds = read_fold_csv(args.folds, args.data_dir)
     output_dir = Path(args.output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
-    results = {}
+    splits = load_splits(args.data_dir)
+    labeled = {split: splits[split] for split in ("train", *EVAL_SPLITS)}
 
-    probability = run_majority(rows, folds)
-    results["a0_majority"] = evaluate_and_save(
-        "a0_majority", "A0 majority class", rows, probability, folds, output_dir
+    embeddings = encode_sbert(
+        labeled,
+        cache_path=Path(args.cache_file),
+        device=args.device,
     )
-    _save_npz(output_dir / "a0_majority.npz", rows, probability, folds)
-
-    if not args.skip_sbert:
-        probability, _ = run_sbert(
-            rows,
-            folds,
-            cache_path=Path(args.cache_file),
-            device=args.device,
-        )
-        results["a1_sbert"] = evaluate_and_save(
-            "a1_sbert",
-            "A1 SentenceBERT + logistic regression",
-            rows,
-            probability,
-            folds,
-            output_dir,
-        )
-        _save_npz(output_dir / "a1_sbert.npz", rows, probability, folds)
-
-    probability = run_tfidf(rows, folds)
-    results["a1b_tfidf"] = evaluate_and_save(
-        "a1b_tfidf",
-        "A1b char TF-IDF + logistic regression",
+    oof_embeddings = np.vstack(
+        [embeddings[row["split"]][row["position"]] for row in rows]
+    )
+    probability = run_sbert_oof(rows, folds, oof_embeddings)
+    result = evaluate_and_save(
+        "a1_sbert",
+        "Baseline SBERT + logistic regression (grouped OOF)",
         rows,
         probability,
         folds,
         output_dir,
     )
-    _save_npz(output_dir / "a1b_tfidf.npz", rows, probability, folds)
+    _save_npz(output_dir / "a1_sbert.npz", rows, probability, folds)
+
+    probabilities = run_sbert_official(labeled, embeddings)
+    split_metrics = {}
+    for split in EVAL_SPLITS:
+        labels = np.array(
+            [LABEL2ID[row["label"]] for row in labeled[split]]
+        )
+        split_metrics[split] = compute_metrics(
+            labels, threshold_predictions(probabilities[split], 0.5)
+        )
 
     summary = {
-        name: {"metrics": result["metrics"], "folds": result["folds"]}
-        for name, result in results.items()
+        "a1_sbert": {
+            **result,
+            "description": "Baseline SBERT + Logistic Regression",
+            "splits": split_metrics,
+        }
     }
     (output_dir / "summary.json").write_text(
         json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8"
     )
-    for name, result in results.items():
+    print(
+        f"a1_sbert grouped OOF: macro-F1={result['metrics']['macro_f1']:.4f} "
+        f"f1_subj={result['metrics']['f1_subj']:.4f} "
+        f"fold mean={result['folds']['macro_f1_mean']:.4f} "
+        f"sd={result['folds']['macro_f1_sd']:.4f}"
+    )
+    for split, metrics in split_metrics.items():
         print(
-            f"{name}: macro-F1={result['metrics']['macro_f1']:.4f} "
-            f"f1_subj={result['metrics']['f1_subj']:.4f} "
-            f"fold mean={result['folds']['macro_f1_mean']:.4f} "
-            f"sd={result['folds']['macro_f1_sd']:.4f}"
+            f"a1_sbert {split}: macro-F1={metrics['macro_f1']:.4f} "
+            f"f1_subj={metrics['f1_subj']:.4f} n={metrics['n']}"
         )
     return 0
 
@@ -514,13 +523,15 @@ def build_parser() -> argparse.ArgumentParser:
     audit.add_argument("--force", action="store_true", help="regenerate folds even if they exist")
     audit.set_defaults(func=cmd_audit)
 
-    baselines = sub.add_parser("baselines", help="run the majority, SBERT, and TF-IDF baselines")
+    baselines = sub.add_parser(
+        "baselines",
+        help="run the official SBERT + LR baseline and grouped-OOF reference",
+    )
     baselines.add_argument("--data-dir", default=str(DATA_DIR))
     baselines.add_argument("--folds", default=str(FOLDS))
     baselines.add_argument("--output-dir", default=str(ARTIFACTS / "baselines"))
-    baselines.add_argument("--cache-file", default=str(ARTIFACTS / "cache" / "sbert_embeddings.npy"))
+    baselines.add_argument("--cache-file", default=str(ARTIFACTS / "cache" / "sbert_embeddings.npz"))
     baselines.add_argument("--device", default=None)
-    baselines.add_argument("--skip-sbert", action="store_true")
     baselines.set_defaults(func=cmd_baselines)
 
     train = sub.add_parser("train", help="fine-tune one backbone on the grouped folds")

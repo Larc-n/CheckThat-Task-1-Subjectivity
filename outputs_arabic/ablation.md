@@ -6,9 +6,7 @@ The full-OOF threshold is for deployment only and is not the headline CV estimat
 
 | Experiment | Description | macro-F1 t=0.5 | Nested macro-F1 | 95% CI | Fold mean ± SD | Delta vs reference | p |
 |---|---|---:|---:|---:|---:|---:|---:|
-| a0_majority | A0 majority class | 0.3626 | 0.3626 | [0.3626, 0.3626] | 0.3626 ± 0.0002 | -0.1351 | 0.0000 |
-| a1_sbert | E1 SentenceBERT + logistic regression | 0.5007 | 0.4977 | [0.4793, 0.5158] | 0.4926 ± 0.0142 | +0.0000 | 1.0000 |
-| a1b_tfidf | Control char TF-IDF + logistic regression | 0.5304 | 0.5333 | [0.5154, 0.5507] | 0.5333 ± 0.0321 | +0.0355 | 0.0030 |
+| a1_sbert | Baseline SBERT + logistic regression (grouped OOF) | 0.5007 | 0.4977 | [0.4793, 0.5158] | 0.4926 ± 0.0142 | +0.0000 | 1.0000 |
 | e2_arabert_local | E2 AraBERTv2, local MPS | 0.5553 | 0.5532 | [0.5348, 0.5707] | 0.5475 ± 0.0251 | +0.0555 | 0.0000 |
 | e2_araelectra_local | E2 AraELECTRA, local MPS | 0.5469 | 0.5404 | [0.5224, 0.5586] | 0.4997 ± 0.1128 | +0.0427 | 0.0020 |
 | e2_marbert_local | E2 MARBERTv2, local MPS | 0.5674 | 0.5655 | [0.5471, 0.5840] | 0.5623 ± 0.0192 | +0.0679 | 0.0000 |

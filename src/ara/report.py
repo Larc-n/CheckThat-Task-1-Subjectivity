@@ -18,9 +18,7 @@ from .metrics import (
 )
 
 DESCRIPTIONS = {
-    "a0_majority": "A0 majority class",
-    "a1_sbert": "E1 SentenceBERT + logistic regression",
-    "a1b_tfidf": "Control char TF-IDF + logistic regression",
+    "a1_sbert": "Baseline SBERT + logistic regression (grouped OOF)",
     "e2_marbert": "E2 MARBERTv2, class-weighted CE",
     "e2_arabert": "E2 AraBERTv2, class-weighted CE",
     "e2_araelectra": "E2 AraELECTRA, class-weighted CE",

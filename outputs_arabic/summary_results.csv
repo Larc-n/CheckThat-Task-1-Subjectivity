@@ -1,9 +1,7 @@
-Kode,Model,T*,OOF Macro-F1,Dev-Test Macro-F1,Test Macro-F1,Test SUBJ-F1,Test SUBJ-P,Test SUBJ-R,Test Accuracy
-A0,A0 majority class,-,0.3626,,,,,,
-A1,A1 SentenceBERT + LR,-,0.5007,,,,,,
-A1b,A1b char TF-IDF + LR,-,0.5304,,,,,,
-E2,MARBERTv2,-,0.5674,0.5269,,,,,
-E2,AraBERTv2,-,0.5553,0.5421,,,,,
-E2,AraELECTRA,-,0.5469,0.5525,,,,,
-E4,MARBERTv2 + gated TF-IDF/POS/cue branch,-,0.5565,0.5301,,,,,
-Final,MARBERTv2 0.8 + AraELECTRA 0.2 soft vote,0.48,0.5628,0.5350,0.5516,0.4781,0.3716,0.6699,0.5637
+Kode,Model,T*,OOF Macro-F1,Dev Macro-F1,Dev-Test Macro-F1,Test Macro-F1,Test SUBJ-F1,Test SUBJ-P,Test SUBJ-R,Test Accuracy
+Baseline,SBERT + Logistic Regression,-,,0.5027,0.5306,0.5045,0.3571,0.3103,0.4207,0.5483
+E2,MARBERTv2,-,0.5674,,0.5269,,,,,
+E2,AraBERTv2,-,0.5553,,0.5421,,,,,
+E2,AraELECTRA,-,0.5469,,0.5525,,,,,
+E4,MARBERTv2 + gated TF-IDF/POS/cue branch,-,0.5565,,0.5301,,,,,
+Final,MARBERTv2 0.8 + AraELECTRA 0.2 soft vote,0.48,0.5628,,0.5350,0.5516,0.4781,0.3716,0.6699,0.5637

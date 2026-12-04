@@ -24,6 +24,7 @@ SUMMARY_HEADER = [
     "Model",
     "T*",
     "OOF Macro-F1",
+    "Dev Macro-F1",
     "Dev-Test Macro-F1",
     "Test Macro-F1",
     "Test SUBJ-F1",
@@ -172,14 +173,39 @@ def main() -> int:
         baseline_summary = json.loads(baseline_path.read_text(encoding="utf-8"))
 
     rows = []
-    for code, label, tag in (
-        ("A0", "A0 majority class", "a0_majority"),
-        ("A1", "A1 SentenceBERT + LR", "a1_sbert"),
-        ("A1b", "A1b char TF-IDF + LR", "a1b_tfidf"),
-    ):
-        entry = baseline_summary.get(tag)
-        if entry:
-            rows.append([code, label, "-", _fmt(entry["metrics"]["macro_f1"]), "", "", "", "", "", ""])
+    baseline = baseline_summary.get("a1_sbert")
+    if baseline:
+        baseline_splits = baseline.get("splits", {})
+        dev = baseline_splits.get("dev", {})
+        dev_test = baseline_splits.get("dev_test", {})
+        test = baseline_splits.get("test", {})
+        rows.append(
+            [
+                "Baseline",
+                "SBERT + Logistic Regression",
+                "-",
+                "",
+                _fmt(dev.get("macro_f1")),
+                _fmt(dev_test.get("macro_f1")),
+                _fmt(test.get("macro_f1")),
+                _fmt(test.get("f1_subj")),
+                _fmt(test.get("precision_subj")),
+                _fmt(test.get("recall_subj")),
+                _fmt(test.get("accuracy")),
+            ]
+        )
+        (out / "metrics" / "baseline.json").write_text(
+            json.dumps(
+                {
+                    "name": "a1_sbert",
+                    "description": baseline.get("description"),
+                    "threshold": baseline.get("threshold", 0.5),
+                    "splits": baseline_splits,
+                },
+                indent=2,
+            ),
+            encoding="utf-8",
+        )
 
     dev_test_rows = {}
     for name in RUN_LABELS:
@@ -197,6 +223,7 @@ def main() -> int:
                 label,
                 "-",
                 _fmt(summary["metrics_t05"]["macro_f1"]),
+                "",
                 _fmt(dev_test["macro_f1"]) if dev_test else "",
                 "",
                 "",
@@ -214,6 +241,7 @@ def main() -> int:
             "MARBERTv2 0.8 + AraELECTRA 0.2 soft vote",
             f"{threshold:.2f}",
             _fmt(oof_metrics["t05"]["macro_f1"]),
+            "",
             _fmt(dev_final.get("macro_f1")),
             _fmt(final.get("macro_f1")),
             _fmt(final.get("f1_subj")),
@@ -222,6 +250,8 @@ def main() -> int:
             _fmt(final.get("accuracy")),
         ]
     )
+    if any(len(row) != len(SUMMARY_HEADER) for row in rows):
+        raise ValueError("summary row width does not match the header")
     with (out / "summary_results.csv").open("w", newline="", encoding="utf-8") as handle:
         writer = csv.writer(handle, lineterminator="\n")
         writer.writerow(SUMMARY_HEADER)

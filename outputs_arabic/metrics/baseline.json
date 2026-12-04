@@ -1,0 +1,76 @@
+{
+  "name": "a1_sbert",
+  "description": "Baseline SBERT + Logistic Regression",
+  "threshold": 0.5,
+  "splits": {
+    "dev": {
+      "n": 467,
+      "macro_f1": 0.5027174288835723,
+      "f1_obj": 0.5389221556886228,
+      "f1_subj": 0.4665127020785219,
+      "precision_obj": 0.574468085106383,
+      "precision_subj": 0.4353448275862069,
+      "recall_obj": 0.5075187969924813,
+      "recall_subj": 0.5024875621890548,
+      "support_obj": 266,
+      "support_subj": 201,
+      "accuracy": 0.5053533190578159,
+      "confusion": [
+        [
+          135,
+          131
+        ],
+        [
+          100,
+          101
+        ]
+      ]
+    },
+    "dev_test": {
+      "n": 748,
+      "macro_f1": 0.5306056585505792,
+      "f1_obj": 0.5569620253164557,
+      "f1_subj": 0.5042492917847026,
+      "precision_obj": 0.6027397260273972,
+      "precision_subj": 0.46475195822454307,
+      "recall_obj": 0.5176470588235295,
+      "recall_subj": 0.5510835913312694,
+      "support_obj": 425,
+      "support_subj": 323,
+      "accuracy": 0.5320855614973262,
+      "confusion": [
+        [
+          220,
+          205
+        ],
+        [
+          145,
+          178
+        ]
+      ]
+    },
+    "test": {
+      "n": 1036,
+      "macro_f1": 0.5044642857142857,
+      "f1_obj": 0.6517857142857143,
+      "f1_subj": 0.35714285714285715,
+      "precision_obj": 0.7098865478119936,
+      "precision_subj": 0.31026252983293556,
+      "recall_obj": 0.6024759284731774,
+      "recall_subj": 0.42071197411003236,
+      "support_obj": 727,
+      "support_subj": 309,
+      "accuracy": 0.5482625482625483,
+      "confusion": [
+        [
+          438,
+          289
+        ],
+        [
+          179,
+          130
+        ]
+      ]
+    }
+  }
+}

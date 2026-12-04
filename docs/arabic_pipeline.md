@@ -29,7 +29,7 @@ NOTEBOOK_PROFILE=smoke jupyter lab
 | Profile | What runs | Approximate time |
 |---|---|---:|
 | `smoke` | audit + one MARBERTv2 fold for 1 epoch | 2–5 minutes |
-| `full` | audit, baselines, three backbones, gated ablation, ensemble, report | 3–5 GPU hours |
+| `full` | audit, baseline, three backbones, gated ablation, ensemble, report | 3–5 GPU hours |
 
 The `full` profile skips any run whose `summary.json` already exists. Set
 `OVERWRITE = True` to retrain.
@@ -43,7 +43,6 @@ The `full` profile skips any run whose `summary.json` already exists. Set
 | `RUN_TEST` | `False` | Score the official test split |
 | `CONFIRM_TEST` | `""` | Must be `"YES"` with `RUN_TEST` |
 | `ALLOW_TEST_RERUN` | `False` | Permit a second test evaluation |
-| `SKIP_SBERT` | `False` | Skip the SentenceBERT baseline |
 
 The test split is scored once. The notebook refuses a second evaluation unless
 `ALLOW_TEST_RERUN=True`.
@@ -54,7 +53,7 @@ The test split is scored once. The notebook refuses a second evaluation unless
 # 1. audit the splits and verify the frozen folds
 python -m src.ara.cli audit
 
-# 2. baselines on the grouped folds
+# 2. official SBERT + LR baseline (train-only; also stores grouped OOF)
 python -m src.ara.cli baselines
 
 # 3. one backbone (repeat for arabert and araelectra)
@@ -85,6 +84,7 @@ python scripts/export_outputs_ara.py
 
 | Path | Contents |
 |---|---|
+| `artifacts/ara/baselines/` | official dev/dev-test/test metrics plus grouped OOF reference |
 | `artifacts/ara/runs/<name>/` | per-fold OOF, dev-test/test predictions, summary, checkpoints |
 | `artifacts/ara/ensemble/` | `ensemble.json`, weighted probabilities, submission |
 | `artifacts/ara/reports/` | CV table, ablation table, error analysis |

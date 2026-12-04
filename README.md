@@ -94,13 +94,11 @@ the test labels were read.
 | `dev-test` (748) | 0.5350 | 0.4697 |
 | `test` (1,036) | **0.5516** (0.5671 at t=0.5) | 0.4781 |
 
-Backbone comparison on the same grouped folds (t=0.5):
+Model comparison on dev-test (t=0.5); OOF is grouped 5-fold:
 
 | ID | Encoder | OOF Macro-F1 | Dev-test Macro-F1 |
 |---|---|---:|---:|
-| A0 | Majority class | 0.3626 | — |
-| A1 | SentenceBERT + Logistic Regression | 0.5007 | — |
-| A1b | char TF-IDF + Logistic Regression | 0.5304 | — |
+| Baseline | SBERT + Logistic Regression | — | 0.5306 |
 | E2 | MARBERTv2 | **0.5674** | 0.5269 |
 | E2 | AraBERTv2 | 0.5553 | 0.5421 |
 | E2 | AraELECTRA | 0.5469 | 0.5525 |
@@ -108,9 +106,10 @@ Backbone comparison on the same grouped folds (t=0.5):
 
 The ensemble beats MARBERTv2 alone in all five folds (mean +0.0193; paired
 bootstrap 95% CI [0.0042, 0.0276], p = 0.005; McNemar p = 0.001). The official
-Arabic baseline is 0.5133. The gated lexical branch learns to stay almost closed
-(mean gate ≈ 0.12) and does not improve on plain MARBERTv2, so it is kept as a
-negative result. Full tables, metrics, and predictions are in
+baseline (SBERT + LR, train only, t=0.5) scores 0.5027 on dev, 0.5306 on
+dev-test, and 0.5045 on test. The gated lexical branch learns to stay almost
+closed (mean gate ≈ 0.12) and does not improve on plain MARBERTv2, so it is kept
+as a negative result. Full tables, metrics, and predictions are in
 [`outputs_arabic/`](outputs_arabic/).
 
 ---
@@ -153,7 +152,7 @@ negative result. Full tables, metrics, and predictions are in
 │   ├── calibration.py         # nested threshold search and prior estimate
 │   ├── ensemble.py            # simplex weights, soft voting, significance
 │   ├── metrics.py             # macro-F1, bootstrap, McNemar
-│   ├── baselines.py           # majority, SentenceBERT, TF-IDF
+│   ├── baselines.py           # official SBERT + LR baseline and grouped OOF
 │   └── report.py              # CV and ablation tables
 ├── configs/eng/               # base config, per-backbone and ablation configs
 ├── configs/ara/               # base config, three backbones, gated variants
@@ -173,9 +172,9 @@ negative result. Full tables, metrics, and predictions are in
 │   ├── dev_test/              # per-model dev-test predictions
 │   └── probs/                 # final test probabilities
 ├── outputs_arabic/            # published Arabic results
-│   ├── summary_results.csv    # baselines, backbones, gated ablation, ensemble
+│   ├── summary_results.csv    # baseline, backbones, gated ablation, ensemble
 │   ├── ablation_results.csv   # CV table per experiment
-│   ├── metrics/               # OOF, dev-test, and test metric JSON
+│   ├── metrics/               # baseline, OOF, dev-test, and test metric JSON
 │   ├── preds/                 # submission predictions
 │   ├── dev_test/              # per-model dev-test predictions
 │   ├── probs/                 # weighted ensemble probabilities
@@ -294,7 +293,7 @@ The underlying commands, in order:
 # 1. data audit and frozen grouped folds
 python -m src.ara.cli audit
 
-# 2. baselines on the grouped folds
+# 2. official SBERT + LR baseline (train-only; also stores grouped OOF)
 python -m src.ara.cli baselines
 
 # 3. three backbones; each predicts dev-test and test
