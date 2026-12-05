@@ -1,7 +1,6 @@
 encoder:
   name: models/NeoBERT
   trust_remote_code: true
-  gradient_checkpointing: true
 sentiment:
   enabled: false
   k: 0

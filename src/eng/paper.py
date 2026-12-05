@@ -280,11 +280,12 @@ def build_rm1() -> pd.DataFrame:
 def build_rm1_clean() -> pd.DataFrame | None:
     """RM1 with the sentiment branch removed.
 
-    Returns None when any of the optional encoder runs has not been produced.
+    Includes every clean rerun that is available. Missing runs are listed by
+    ``gap_report`` instead of hiding the runs that did finish.
     """
     optional_codes = ("I2*", "I3*", "I4*", "I5*", "I6*")
     runs = {code: try_load_optional(code) for code in optional_codes}
-    if any(run is None for run in runs.values()):
+    if all(run is None for run in runs.values()):
         return None
 
     baseline = load_baseline()
@@ -312,7 +313,8 @@ def build_rm1_clean() -> pd.DataFrame | None:
     ]
     for code in optional_codes:
         run = runs[code]
-        assert run is not None
+        if run is None:
+            continue
         rows.append(
             _row(code, run.model, run.dev, run.dev_test, None, base_dt)
         )
@@ -414,7 +416,8 @@ def build_rm2_full() -> pd.DataFrame | None:
     row["Delta vs Kontrol (Dev-Test)"] = (
         run.dev_test["macro_f1"] - control.dev_test["macro_f1"]
     )
-    return pd.concat([table, pd.DataFrame([row])], ignore_index=True)
+    extra = pd.DataFrame([row]).reindex(columns=table.columns)
+    return pd.concat([table, extra], ignore_index=True)
 
 
 def build_rm2_thresholds() -> pd.DataFrame:
@@ -830,15 +833,24 @@ def check_numbers() -> pd.DataFrame:
     ]
 
     optional_checks = [
-        ("I2*", 0.7451, "rm1_i2_nosent_s42"),
-        ("I3*", 0.7364, "rm1_i3_nosent_s42"),
+        ("I2*", "I2* clean dev-test Macro-F1", 0.7451, "rm1_i2_nosent_s42"),
+        ("I3*", "I3* clean dev-test Macro-F1", 0.7364, "rm1_i3_nosent_s42"),
+        ("I4*", "I4* clean dev-test Macro-F1", 0.6844, "rm1_i4_nosent_s42"),
+        ("I5*", "I5* clean dev-test Macro-F1", 0.7197, "rm1_i5_nosent_s42"),
+        ("I6*", "I6* clean dev-test Macro-F1", 0.6171, "rm1_i6_nosent_s42"),
+        (
+            "JCONCAT",
+            "CW-CE + concat dev-test Macro-F1",
+            0.6858,
+            "rm2_cwce_sent3_concat_s42",
+        ),
     ]
-    for code, expected, run_name in optional_checks:
+    for code, label, expected, run_name in optional_checks:
         optional = try_load_optional(code)
         if optional is not None:
             checks.append(
                 (
-                    f"{code} clean dev-test Macro-F1",
+                    label,
                     optional.dev_test["macro_f1"],
                     expected,
                     f"artifacts/eng/runs/{run_name}/metrics_dev_test.json",
