@@ -1,0 +1,11 @@
+encoder:
+  name: models/xlm-roberta-base
+  gradient_checkpointing: true
+sentiment:
+  enabled: false
+  k: 0
+  fusion: none
+train:
+  loss: focal
+  batch_size: 8
+  grad_accum: 4

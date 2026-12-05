@@ -1,0 +1,12 @@
+encoder:
+  name: models/xlm-roberta-large
+  gradient_checkpointing: true
+sentiment:
+  enabled: false
+  k: 0
+  fusion: none
+train:
+  loss: focal
+  optimizer: adafactor
+  batch_size: 4
+  grad_accum: 8

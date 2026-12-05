@@ -1,0 +1,6 @@
+sentiment:
+  enabled: true
+  k: 3
+  fusion: concat
+train:
+  loss: weighted_ce

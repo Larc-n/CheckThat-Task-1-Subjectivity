@@ -1,0 +1,11 @@
+encoder:
+  name: models/mdeberta-v3-base
+  gradient_checkpointing: true
+sentiment:
+  enabled: false
+  k: 0
+  fusion: none
+train:
+  loss: focal
+  batch_size: 4
+  grad_accum: 8
