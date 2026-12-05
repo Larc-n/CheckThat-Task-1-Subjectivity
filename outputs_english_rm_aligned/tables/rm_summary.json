@@ -1,0 +1,680 @@
+{
+  "rm1": [
+    {
+      "Kode": "B0",
+      "Model": "SBERT + Logistic Regression (official baseline)",
+      "Dev Macro-F1": 0.7271448927553623,
+      "Dev-Test Macro-F1": 0.6328683996014853,
+      "Test Macro-F1": 0.537037037037037,
+      "Dev-Test SUBJ-F1": 0.45081967213114754,
+      "Test SUBJ-F1": 0.4074074074074074,
+      "Delta vs B0 (Dev-Test)": null
+    },
+    {
+      "Kode": "I1",
+      "Model": "ModernBERT-base + gated FinBERT",
+      "Dev Macro-F1": 0.7294359618258739,
+      "Dev-Test Macro-F1": 0.7093818925490616,
+      "Test Macro-F1": null,
+      "Dev-Test SUBJ-F1": 0.5550660792951542,
+      "Test SUBJ-F1": null,
+      "Delta vs B0 (Dev-Test)": 0.07651349294757626
+    },
+    {
+      "Kode": "I2",
+      "Model": "mDeBERTa-v3-base + gated FinBERT",
+      "Dev Macro-F1": 0.7725983602330738,
+      "Dev-Test Macro-F1": 0.7294117647058823,
+      "Test Macro-F1": null,
+      "Dev-Test SUBJ-F1": 0.5818181818181818,
+      "Test SUBJ-F1": null,
+      "Delta vs B0 (Dev-Test)": 0.09654336510439698
+    },
+    {
+      "Kode": "I3",
+      "Model": "DeBERTa-v3-base + gated FinBERT",
+      "Dev Macro-F1": 0.7985871190635796,
+      "Dev-Test Macro-F1": 0.7118657827086998,
+      "Test Macro-F1": null,
+      "Dev-Test SUBJ-F1": 0.5368421052631579,
+      "Test SUBJ-F1": null,
+      "Delta vs B0 (Dev-Test)": 0.07899738310721449
+    },
+    {
+      "Kode": "I4",
+      "Model": "XLM-RoBERTa-base + gated FinBERT",
+      "Dev Macro-F1": 0.7386730018666214,
+      "Dev-Test Macro-F1": 0.6862987394525311,
+      "Test Macro-F1": null,
+      "Dev-Test SUBJ-F1": 0.5158371040723982,
+      "Test SUBJ-F1": null,
+      "Delta vs B0 (Dev-Test)": 0.05343033985104573
+    },
+    {
+      "Kode": "I5",
+      "Model": "XLM-RoBERTa-large + gated FinBERT",
+      "Dev Macro-F1": 0.8080851947659599,
+      "Dev-Test Macro-F1": 0.7232371264333223,
+      "Test Macro-F1": null,
+      "Dev-Test SUBJ-F1": 0.5739910313901345,
+      "Test SUBJ-F1": null,
+      "Delta vs B0 (Dev-Test)": 0.09036872683183694
+    },
+    {
+      "Kode": "I6",
+      "Model": "NeoBERT + gated FinBERT",
+      "Dev Macro-F1": 0.6904747403287996,
+      "Dev-Test Macro-F1": 0.6575682382133995,
+      "Test Macro-F1": null,
+      "Dev-Test SUBJ-F1": 0.5174825174825175,
+      "Test SUBJ-F1": null,
+      "Delta vs B0 (Dev-Test)": 0.02469983861191416
+    }
+  ],
+  "rm1_clean": [
+    {
+      "Kode": "B0",
+      "Model": "SBERT + Logistic Regression (official baseline)",
+      "Dev Macro-F1": 0.7271448927553623,
+      "Dev-Test Macro-F1": 0.6328683996014853,
+      "Test Macro-F1": 0.537037037037037,
+      "Dev-Test SUBJ-F1": 0.45081967213114754,
+      "Test SUBJ-F1": 0.4074074074074074,
+      "Delta vs B0 (Dev-Test)": null
+    },
+    {
+      "Kode": "C",
+      "Model": "ModernBERT-base (no sentiment)",
+      "Dev Macro-F1": 0.7449356605937063,
+      "Dev-Test Macro-F1": 0.7428162681381565,
+      "Test Macro-F1": null,
+      "Dev-Test SUBJ-F1": 0.6094420600858369,
+      "Test SUBJ-F1": null,
+      "Delta vs B0 (Dev-Test)": 0.10994786853667116
+    },
+    {
+      "Kode": "I2*",
+      "Model": "mDeBERTa-v3-base (no sentiment)",
+      "Dev Macro-F1": 0.7975393343668569,
+      "Dev-Test Macro-F1": 0.7451465201465202,
+      "Test Macro-F1": null,
+      "Dev-Test SUBJ-F1": 0.6166666666666667,
+      "Test SUBJ-F1": null,
+      "Delta vs B0 (Dev-Test)": 0.11227812054503483
+    },
+    {
+      "Kode": "I3*",
+      "Model": "DeBERTa-v3-base (no sentiment)",
+      "Dev Macro-F1": 0.8076165960024227,
+      "Dev-Test Macro-F1": 0.7363751901682245,
+      "Test Macro-F1": null,
+      "Dev-Test SUBJ-F1": 0.5876777251184834,
+      "Test SUBJ-F1": null,
+      "Delta vs B0 (Dev-Test)": 0.10350679056673917
+    },
+    {
+      "Kode": "I4*",
+      "Model": "XLM-RoBERTa-base (no sentiment)",
+      "Dev Macro-F1": 0.7571205948067066,
+      "Dev-Test Macro-F1": 0.6844476055002371,
+      "Test Macro-F1": null,
+      "Dev-Test SUBJ-F1": 0.5175438596491229,
+      "Test SUBJ-F1": null,
+      "Delta vs B0 (Dev-Test)": 0.05157920589875176
+    },
+    {
+      "Kode": "I5*",
+      "Model": "XLM-RoBERTa-large (no sentiment)",
+      "Dev Macro-F1": 0.7920675105485232,
+      "Dev-Test Macro-F1": 0.719687132310356,
+      "Test Macro-F1": null,
+      "Dev-Test SUBJ-F1": 0.5662100456621004,
+      "Test SUBJ-F1": null,
+      "Delta vs B0 (Dev-Test)": 0.08681873270887064
+    },
+    {
+      "Kode": "I6*",
+      "Model": "NeoBERT (no sentiment)",
+      "Dev Macro-F1": 0.6481340441736481,
+      "Dev-Test Macro-F1": 0.6170886075949367,
+      "Test Macro-F1": null,
+      "Dev-Test SUBJ-F1": 0.5,
+      "Test SUBJ-F1": null,
+      "Delta vs B0 (Dev-Test)": -0.015779792006548665
+    }
+  ],
+  "rm2": [
+    {
+      "Kontrol": "C",
+      "Kode": "C",
+      "Model": "Focal loss (gamma=2), no sentiment",
+      "Dev Macro-F1": 0.7449356605937063,
+      "Dev-Test Macro-F1": 0.7428162681381565,
+      "Test Macro-F1": null,
+      "Dev-Test SUBJ-F1": 0.6094420600858369,
+      "Test SUBJ-F1": null,
+      "Delta vs Kontrol (Dev-Test)": 0.0
+    },
+    {
+      "Kontrol": "C",
+      "Kode": "E",
+      "Model": "Sentiment 1D + concat",
+      "Dev Macro-F1": 0.7394345014287862,
+      "Dev-Test Macro-F1": 0.7349592119005279,
+      "Test Macro-F1": null,
+      "Dev-Test SUBJ-F1": 0.6040816326530613,
+      "Test SUBJ-F1": null,
+      "Delta vs Kontrol (Dev-Test)": -0.007857056237628557
+    },
+    {
+      "Kontrol": "C",
+      "Kode": "F",
+      "Model": "Sentiment 3D + concat",
+      "Dev Macro-F1": 0.7469554159542395,
+      "Dev-Test Macro-F1": 0.693864642631246,
+      "Test Macro-F1": null,
+      "Dev-Test SUBJ-F1": 0.5490196078431373,
+      "Test SUBJ-F1": null,
+      "Delta vs Kontrol (Dev-Test)": -0.04895162550691046
+    },
+    {
+      "Kontrol": "C",
+      "Kode": "G2",
+      "Model": "Sentiment 3D + gated (proj 16, bias -2)",
+      "Dev Macro-F1": 0.7163425711112048,
+      "Dev-Test Macro-F1": 0.7083333333333334,
+      "Test Macro-F1": null,
+      "Dev-Test SUBJ-F1": 0.5757575757575758,
+      "Test SUBJ-F1": null,
+      "Delta vs Kontrol (Dev-Test)": -0.03448293480482312
+    },
+    {
+      "Kontrol": "B",
+      "Kode": "B",
+      "Model": "Class-weighted CE, no sentiment",
+      "Dev Macro-F1": 0.7718282432515063,
+      "Dev-Test Macro-F1": 0.7077506460884477,
+      "Test Macro-F1": null,
+      "Dev-Test SUBJ-F1": 0.5495495495495496,
+      "Test SUBJ-F1": null,
+      "Delta vs Kontrol (Dev-Test)": 0.0
+    },
+    {
+      "Kontrol": "B",
+      "Kode": "J",
+      "Model": "CW-CE + sentiment 3D gated",
+      "Dev Macro-F1": 0.7294055355896147,
+      "Dev-Test Macro-F1": 0.6941041923736719,
+      "Test Macro-F1": null,
+      "Dev-Test SUBJ-F1": 0.5291479820627802,
+      "Test SUBJ-F1": null,
+      "Delta vs Kontrol (Dev-Test)": -0.013646453714775797
+    }
+  ],
+  "rm2_full": [
+    {
+      "Kontrol": "C",
+      "Kode": "C",
+      "Model": "Focal loss (gamma=2), no sentiment",
+      "Dev Macro-F1": 0.7449356605937063,
+      "Dev-Test Macro-F1": 0.7428162681381565,
+      "Test Macro-F1": null,
+      "Dev-Test SUBJ-F1": 0.6094420600858369,
+      "Test SUBJ-F1": null,
+      "Delta vs Kontrol (Dev-Test)": 0.0
+    },
+    {
+      "Kontrol": "C",
+      "Kode": "E",
+      "Model": "Sentiment 1D + concat",
+      "Dev Macro-F1": 0.7394345014287862,
+      "Dev-Test Macro-F1": 0.7349592119005279,
+      "Test Macro-F1": null,
+      "Dev-Test SUBJ-F1": 0.6040816326530613,
+      "Test SUBJ-F1": null,
+      "Delta vs Kontrol (Dev-Test)": -0.007857056237628557
+    },
+    {
+      "Kontrol": "C",
+      "Kode": "F",
+      "Model": "Sentiment 3D + concat",
+      "Dev Macro-F1": 0.7469554159542395,
+      "Dev-Test Macro-F1": 0.693864642631246,
+      "Test Macro-F1": null,
+      "Dev-Test SUBJ-F1": 0.5490196078431373,
+      "Test SUBJ-F1": null,
+      "Delta vs Kontrol (Dev-Test)": -0.04895162550691046
+    },
+    {
+      "Kontrol": "C",
+      "Kode": "G2",
+      "Model": "Sentiment 3D + gated (proj 16, bias -2)",
+      "Dev Macro-F1": 0.7163425711112048,
+      "Dev-Test Macro-F1": 0.7083333333333334,
+      "Test Macro-F1": null,
+      "Dev-Test SUBJ-F1": 0.5757575757575758,
+      "Test SUBJ-F1": null,
+      "Delta vs Kontrol (Dev-Test)": -0.03448293480482312
+    },
+    {
+      "Kontrol": "B",
+      "Kode": "B",
+      "Model": "Class-weighted CE, no sentiment",
+      "Dev Macro-F1": 0.7718282432515063,
+      "Dev-Test Macro-F1": 0.7077506460884477,
+      "Test Macro-F1": null,
+      "Dev-Test SUBJ-F1": 0.5495495495495496,
+      "Test SUBJ-F1": null,
+      "Delta vs Kontrol (Dev-Test)": 0.0
+    },
+    {
+      "Kontrol": "B",
+      "Kode": "J",
+      "Model": "CW-CE + sentiment 3D gated",
+      "Dev Macro-F1": 0.7294055355896147,
+      "Dev-Test Macro-F1": 0.6941041923736719,
+      "Test Macro-F1": null,
+      "Dev-Test SUBJ-F1": 0.5291479820627802,
+      "Test SUBJ-F1": null,
+      "Delta vs Kontrol (Dev-Test)": -0.013646453714775797
+    },
+    {
+      "Kontrol": "B",
+      "Kode": "J+",
+      "Model": "CW-CE + sentiment 3D concat",
+      "Dev Macro-F1": 0.7303078806138781,
+      "Dev-Test Macro-F1": 0.6857763852428939,
+      "Test Macro-F1": null,
+      "Dev-Test SUBJ-F1": 0.5306122448979592,
+      "Test SUBJ-F1": null,
+      "Delta vs Kontrol (Dev-Test)": -0.021974260845553872
+    }
+  ],
+  "rm3": [
+    {
+      "Kode": "A",
+      "Model": "CE, no sentiment",
+      "Dev Macro-F1": 0.7538323706236001,
+      "Dev-Test Macro-F1": 0.6851698425849213,
+      "Test Macro-F1": null,
+      "Dev-Test SUBJ-F1": 0.4919786096256685,
+      "Test SUBJ-F1": null,
+      "Delta vs B0 (Dev-Test)": 0.052301442983435975
+    },
+    {
+      "Kode": "B",
+      "Model": "Class-weighted CE, no sentiment",
+      "Dev Macro-F1": 0.7718282432515063,
+      "Dev-Test Macro-F1": 0.7077506460884477,
+      "Test Macro-F1": null,
+      "Dev-Test SUBJ-F1": 0.5495495495495496,
+      "Test SUBJ-F1": null,
+      "Delta vs B0 (Dev-Test)": 0.0748822464869624
+    },
+    {
+      "Kode": "C",
+      "Model": "Focal loss (gamma=2), no sentiment",
+      "Dev Macro-F1": 0.7449356605937063,
+      "Dev-Test Macro-F1": 0.7428162681381565,
+      "Test Macro-F1": null,
+      "Dev-Test SUBJ-F1": 0.6094420600858369,
+      "Test SUBJ-F1": null,
+      "Delta vs B0 (Dev-Test)": 0.10994786853667116
+    }
+  ],
+  "rm3_thresholds": [
+    {
+      "Kode": "A",
+      "Loss": "CE",
+      "Dev-Test @0.5": 0.6995380021041488,
+      "Dev-Test @t*": 0.6851698425849213,
+      "Delta vs CW-CE @0.5": -0.012651031490351627,
+      "Delta vs CW-CE @t*": -0.022580803503526425
+    },
+    {
+      "Kode": "B",
+      "Loss": "Class-weighted CE",
+      "Dev-Test @0.5": 0.7121890335945005,
+      "Dev-Test @t*": 0.7077506460884477,
+      "Delta vs CW-CE @0.5": 0.0,
+      "Delta vs CW-CE @t*": 0.0
+    },
+    {
+      "Kode": "C",
+      "Loss": "Focal (gamma=2)",
+      "Dev-Test @0.5": 0.731130594401372,
+      "Dev-Test @t*": 0.7428162681381565,
+      "Delta vs CW-CE @0.5": 0.018941560806871482,
+      "Delta vs CW-CE @t*": 0.035065622049708756
+    }
+  ],
+  "rm2_thresholds": [
+    {
+      "Kontrol": "C",
+      "Kode": "C",
+      "Dev-Test @0.5": 0.731130594401372,
+      "Dev-Test @t*": 0.7428162681381565,
+      "Delta @0.5 vs Kontrol": 0.0,
+      "Delta @t* vs Kontrol": 0.0
+    },
+    {
+      "Kontrol": "C",
+      "Kode": "E",
+      "Dev-Test @0.5": 0.7349592119005279,
+      "Dev-Test @t*": 0.7349592119005279,
+      "Delta @0.5 vs Kontrol": 0.003828617499155973,
+      "Delta @t* vs Kontrol": -0.007857056237628557
+    },
+    {
+      "Kontrol": "C",
+      "Kode": "F",
+      "Dev-Test @0.5": 0.6802935779816514,
+      "Dev-Test @t*": 0.693864642631246,
+      "Delta @0.5 vs Kontrol": -0.050837016419720604,
+      "Delta @t* vs Kontrol": -0.04895162550691046
+    },
+    {
+      "Kontrol": "C",
+      "Kode": "G2",
+      "Dev-Test @0.5": 0.7295028924404353,
+      "Dev-Test @t*": 0.7083333333333334,
+      "Delta @0.5 vs Kontrol": -0.001627701960936645,
+      "Delta @t* vs Kontrol": -0.03448293480482312
+    },
+    {
+      "Kontrol": "B",
+      "Kode": "B",
+      "Dev-Test @0.5": 0.7121890335945005,
+      "Dev-Test @t*": 0.7077506460884477,
+      "Delta @0.5 vs Kontrol": 0.0,
+      "Delta @t* vs Kontrol": 0.0
+    },
+    {
+      "Kontrol": "B",
+      "Kode": "J",
+      "Dev-Test @0.5": 0.7030193572288599,
+      "Dev-Test @t*": 0.6941041923736719,
+      "Delta @0.5 vs Kontrol": -0.009169676365640589,
+      "Delta @t* vs Kontrol": -0.013646453714775797
+    }
+  ],
+  "rm4_devtest": [
+    {
+      "Kode": "B0",
+      "Model": "SBERT + Logistic Regression (official baseline)",
+      "Dev Macro-F1": 0.7271448927553623,
+      "Dev-Test Macro-F1": 0.6328683996014853,
+      "Test Macro-F1": null,
+      "Dev-Test SUBJ-F1": 0.45081967213114754,
+      "Test SUBJ-F1": null,
+      "Delta vs B0 (Dev-Test)": 0.0
+    },
+    {
+      "Kode": "I1",
+      "Model": "ModernBERT-base + gated FinBERT",
+      "Dev Macro-F1": 0.7294359618258739,
+      "Dev-Test Macro-F1": 0.7093818925490616,
+      "Test Macro-F1": null,
+      "Dev-Test SUBJ-F1": 0.5550660792951542,
+      "Test SUBJ-F1": null,
+      "Delta vs B0 (Dev-Test)": 0.07651349294757626
+    },
+    {
+      "Kode": "I2",
+      "Model": "mDeBERTa-v3-base + gated FinBERT",
+      "Dev Macro-F1": 0.7725983602330738,
+      "Dev-Test Macro-F1": 0.7294117647058823,
+      "Test Macro-F1": null,
+      "Dev-Test SUBJ-F1": 0.5818181818181818,
+      "Test SUBJ-F1": null,
+      "Delta vs B0 (Dev-Test)": 0.09654336510439698
+    },
+    {
+      "Kode": "I3",
+      "Model": "DeBERTa-v3-base + gated FinBERT",
+      "Dev Macro-F1": 0.7985871190635796,
+      "Dev-Test Macro-F1": 0.7118657827086998,
+      "Test Macro-F1": null,
+      "Dev-Test SUBJ-F1": 0.5368421052631579,
+      "Test SUBJ-F1": null,
+      "Delta vs B0 (Dev-Test)": 0.07899738310721449
+    },
+    {
+      "Kode": "I4",
+      "Model": "XLM-RoBERTa-base + gated FinBERT",
+      "Dev Macro-F1": 0.7386730018666214,
+      "Dev-Test Macro-F1": 0.6862987394525311,
+      "Test Macro-F1": null,
+      "Dev-Test SUBJ-F1": 0.5158371040723982,
+      "Test SUBJ-F1": null,
+      "Delta vs B0 (Dev-Test)": 0.05343033985104573
+    },
+    {
+      "Kode": "I5",
+      "Model": "XLM-RoBERTa-large + gated FinBERT",
+      "Dev Macro-F1": 0.8080851947659599,
+      "Dev-Test Macro-F1": 0.7232371264333223,
+      "Test Macro-F1": null,
+      "Dev-Test SUBJ-F1": 0.5739910313901345,
+      "Test SUBJ-F1": null,
+      "Delta vs B0 (Dev-Test)": 0.09036872683183694
+    },
+    {
+      "Kode": "I6",
+      "Model": "NeoBERT + gated FinBERT",
+      "Dev Macro-F1": 0.6904747403287996,
+      "Dev-Test Macro-F1": 0.6575682382133995,
+      "Test Macro-F1": null,
+      "Dev-Test SUBJ-F1": 0.5174825174825175,
+      "Test SUBJ-F1": null,
+      "Delta vs B0 (Dev-Test)": 0.02469983861191416
+    },
+    {
+      "Kode": "C",
+      "Model": "Focal loss (gamma=2), no sentiment",
+      "Dev Macro-F1": 0.7449356605937063,
+      "Dev-Test Macro-F1": 0.7428162681381565,
+      "Test Macro-F1": null,
+      "Dev-Test SUBJ-F1": 0.6094420600858369,
+      "Test SUBJ-F1": null,
+      "Delta vs B0 (Dev-Test)": 0.10994786853667116
+    },
+    {
+      "Kode": "FINAL",
+      "Model": "5-seed ModernBERT ensemble (train+dev, 6 epochs)",
+      "Dev Macro-F1": null,
+      "Dev-Test Macro-F1": 0.7453546863771687,
+      "Test Macro-F1": null,
+      "Dev-Test SUBJ-F1": 0.5980392156862745,
+      "Test SUBJ-F1": null,
+      "Delta vs B0 (Dev-Test)": 0.1124862867756834
+    }
+  ],
+  "rm4_test": [
+    {
+      "Kode": "B0",
+      "Sistem": "SBERT + Logistic Regression",
+      "Test Macro-F1": 0.537037037037037,
+      "Test SUBJ-F1": 0.4074074074074074,
+      "Test Accuracy": 0.5733333333333334,
+      "Delta vs B0 (Test)": 0.0
+    },
+    {
+      "Kode": "S42",
+      "Sistem": "Final seed 42",
+      "Test Macro-F1": 0.7331,
+      "Test SUBJ-F1": 0.6432,
+      "Test Accuracy": null,
+      "Delta vs B0 (Test)": 0.196062962962963
+    },
+    {
+      "Kode": "S43",
+      "Sistem": "Final seed 43",
+      "Test Macro-F1": 0.7166,
+      "Test SUBJ-F1": 0.6146,
+      "Test Accuracy": null,
+      "Delta vs B0 (Test)": 0.17956296296296304
+    },
+    {
+      "Kode": "S44",
+      "Sistem": "Final seed 44",
+      "Test Macro-F1": 0.7181,
+      "Test SUBJ-F1": 0.6138,
+      "Test Accuracy": null,
+      "Delta vs B0 (Test)": 0.18106296296296298
+    },
+    {
+      "Kode": "S45",
+      "Sistem": "Final seed 45",
+      "Test Macro-F1": 0.7619,
+      "Test SUBJ-F1": 0.6802,
+      "Test Accuracy": null,
+      "Delta vs B0 (Test)": 0.22486296296296304
+    },
+    {
+      "Kode": "S46",
+      "Sistem": "Final seed 46",
+      "Test Macro-F1": 0.7273,
+      "Test SUBJ-F1": 0.6283,
+      "Test Accuracy": null,
+      "Delta vs B0 (Test)": 0.19026296296296297
+    },
+    {
+      "Kode": "MEAN",
+      "Sistem": "Mean of 5 final seeds",
+      "Test Macro-F1": 0.7313999999999999,
+      "Test SUBJ-F1": 0.63602,
+      "Test Accuracy": null,
+      "Delta vs B0 (Test)": 0.19436296296296296
+    },
+    {
+      "Kode": "FINAL",
+      "Sistem": "5-seed ensemble",
+      "Test Macro-F1": 0.7395833333333334,
+      "Test SUBJ-F1": 0.6458333333333334,
+      "Test Accuracy": 0.7733333333333333,
+      "Delta vs B0 (Test)": 0.2025462962962964
+    },
+    {
+      "Kode": "ARCHIVE",
+      "Sistem": "Archived 3-epoch ensemble",
+      "Test Macro-F1": 0.7601918465227817,
+      "Test SUBJ-F1": 0.6666666666666666,
+      "Test Accuracy": 0.7966666666666666,
+      "Delta vs B0 (Test)": 0.22315480948574473
+    }
+  ],
+  "rm4_seed_stability": [
+    {
+      "Seed": 42,
+      "Dev-Test Macro-F1": 0.7364,
+      "Dev-Test SUBJ-F1": 0.5877,
+      "Test Macro-F1": 0.7331,
+      "Test SUBJ-F1": 0.6432
+    },
+    {
+      "Seed": 43,
+      "Dev-Test Macro-F1": 0.6797,
+      "Dev-Test SUBJ-F1": 0.487,
+      "Test Macro-F1": 0.7166,
+      "Test SUBJ-F1": 0.6146
+    },
+    {
+      "Seed": 44,
+      "Dev-Test Macro-F1": 0.7263,
+      "Dev-Test SUBJ-F1": 0.5714,
+      "Test Macro-F1": 0.7181,
+      "Test SUBJ-F1": 0.6138
+    },
+    {
+      "Seed": 45,
+      "Dev-Test Macro-F1": 0.73,
+      "Dev-Test SUBJ-F1": 0.5794,
+      "Test Macro-F1": 0.7619,
+      "Test SUBJ-F1": 0.6802
+    },
+    {
+      "Seed": 46,
+      "Dev-Test Macro-F1": 0.7163,
+      "Dev-Test SUBJ-F1": 0.5464,
+      "Test Macro-F1": 0.7273,
+      "Test SUBJ-F1": 0.6283
+    }
+  ],
+  "test_panel": [
+    {
+      "Sistem": "B0 SBERT + LR",
+      "Macro-F1": 0.537037037037037,
+      "SUBJ-F1": 0.4074074074074074,
+      "Accuracy": 0.5733333333333334,
+      "ECE": null,
+      "Brier": null
+    },
+    {
+      "Sistem": "Final 5-seed ensemble",
+      "Macro-F1": 0.7395833333333334,
+      "SUBJ-F1": 0.6458333333333334,
+      "Accuracy": 0.7733333333333333,
+      "ECE": 0.10547753516274191,
+      "Brier": 0.1779912324236075
+    },
+    {
+      "Sistem": "Archived 3-epoch ensemble",
+      "Macro-F1": 0.7601918465227817,
+      "SUBJ-F1": 0.6666666666666666,
+      "Accuracy": 0.7966666666666666,
+      "ECE": 0.08160506342848144,
+      "Brier": 0.17248198247013452
+    }
+  ],
+  "gaps": [
+    {
+      "Kode": "I2*",
+      "Run": "rm1_i2_nosent_s42",
+      "RM": "RM1",
+      "Status": "ready",
+      "Config": "configs/eng/rm1/i2_nosent.yaml",
+      "Command": "python -m src.eng.cli train --config configs/eng/rm1/i2_nosent.yaml --name rm1_i2_nosent_s42 --seed 42 --eval-dev-test"
+    },
+    {
+      "Kode": "I3*",
+      "Run": "rm1_i3_nosent_s42",
+      "RM": "RM1",
+      "Status": "ready",
+      "Config": "configs/eng/rm1/i3_nosent.yaml",
+      "Command": "python -m src.eng.cli train --config configs/eng/rm1/i3_nosent.yaml --name rm1_i3_nosent_s42 --seed 42 --eval-dev-test"
+    },
+    {
+      "Kode": "I4*",
+      "Run": "rm1_i4_nosent_s42",
+      "RM": "RM1",
+      "Status": "ready",
+      "Config": "configs/eng/rm1/i4_nosent.yaml",
+      "Command": "python -m src.eng.cli train --config configs/eng/rm1/i4_nosent.yaml --name rm1_i4_nosent_s42 --seed 42 --eval-dev-test"
+    },
+    {
+      "Kode": "I5*",
+      "Run": "rm1_i5_nosent_s42",
+      "RM": "RM1",
+      "Status": "ready",
+      "Config": "configs/eng/rm1/i5_nosent.yaml",
+      "Command": "python -m src.eng.cli train --config configs/eng/rm1/i5_nosent.yaml --name rm1_i5_nosent_s42 --seed 42 --eval-dev-test"
+    },
+    {
+      "Kode": "I6*",
+      "Run": "rm1_i6_nosent_s42",
+      "RM": "RM1",
+      "Status": "ready",
+      "Config": "configs/eng/rm1/i6_nosent.yaml",
+      "Command": "python -m src.eng.cli train --config configs/eng/rm1/i6_nosent.yaml --name rm1_i6_nosent_s42 --seed 42 --eval-dev-test"
+    },
+    {
+      "Kode": "JCONCAT",
+      "Run": "rm2_cwce_sent3_concat_s42",
+      "RM": "RM2",
+      "Status": "ready",
+      "Config": "configs/eng/rm2/cwce_sent3_concat.yaml",
+      "Command": "python -m src.eng.cli train --config configs/eng/rm2/cwce_sent3_concat.yaml --name rm2_cwce_sent3_concat_s42 --seed 42 --eval-dev-test"
+    }
+  ]
+}
