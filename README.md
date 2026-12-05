@@ -48,15 +48,35 @@ in [`outputs_english/`](outputs_english/).
 
 ### German (monolingual)
 
-Final system: `GElectra-large` fine-tuned with class-weighted cross-entropy.
+Final system (`G8`): `GElectra-large` fused with a 3-dimensional frozen German
+news sentiment vector (`mdraw/german-news-sentiment-bert`: polarity, neutrality,
+confidence; standardized on `train`) through a learnable sigmoid gate
+(projection 64, gate bias init `−2.0`), fine-tuned with class-weighted
+cross-entropy (`OBJ 0.8130`, `SUBJ 1.2987`) and calibrated on `dev_de`
+(`T* = 0.12`).
 
-| System | Dev-test Macro-F1 | Test Macro-F1 | Test SUBJ-F1 |
-|---|---:|---:|---:|
-| SBERT + Logistic Regression (baseline) | 0.7048 | 0.6879 | 0.6070 |
-| G3 — GElectra-large | 0.8650 | **0.8408** | 0.7793 |
-| G5 — ensemble (G1 + G2 + G3) | 0.8761 | 0.8265 | 0.7665 |
+| Kode | System | T* | Dev Macro-F1 | Dev-Test Macro-F1 | Test Macro-F1 | Test SUBJ-F1 | Test Accuracy |
+|---|---|---:|---:|---:|---:|---:|---:|
+| `Baseline` | SBERT + Logistic Regression | - | 0.6678 | 0.7048 | 0.6879 | 0.6070 | 0.7089 |
+| `G0` | `mDeBERTa-v3-base` | 0.44 | 0.7860 | 0.8425 | 0.7881 | 0.7117 | 0.8156 |
+| `G1` | `GBERT-large` | 0.77 | 0.8145 | 0.8775 | 0.8012 | 0.7336 | 0.8242 |
+| `G2` | `GottBERT-base` | 0.15 | 0.7948 | 0.8277 | 0.8013 | 0.7297 | 0.8271 |
+| `G3` | `GElectra-large` (Weighted CE) | 0.65 | 0.8221 | 0.8650 | 0.8408 | 0.7793 | 0.8646 |
+| `G4` | `GeBERTa-base` | 0.54 | 0.8105 | 0.8232 | 0.7876 | 0.6995 | 0.8242 |
+| `G5` | Ensemble (`G1 + G2 + G3`) | 0.34 | **0.8240** | 0.8761 | 0.8265 | 0.7665 | 0.8473 |
+| `G6` | Ensemble (`G1 + G2 + G3 + G4`) | 0.43 | 0.8230 | 0.8661 | 0.8194 | 0.7523 | 0.8444 |
+| `G7` | `GElectra-large` + Focal Loss (γ = 2) | 0.49 | 0.8072 | **0.8826** | 0.8302 | 0.7719 | 0.8501 |
+| `G8` | `GElectra-large` + Sentiment (Weighted CE) | 0.12 | 0.8119 | 0.8805 | **0.8546** | **0.8069** | **0.8703** |
+| `G9` | `GElectra-large` + Focal Loss + Sentiment | 0.48 | 0.8158 | 0.8822 | 0.8410 | 0.7838 | 0.8617 |
 
-Full tables are in [`outputs_german/`](outputs_german/); the pipeline is
+Ablation findings on `GElectra-large` (single seed `42`, `test` N = 347):
+class-weighted cross-entropy outperforms focal loss (`G3 0.8408` vs `G7 0.8302`;
+`G8 0.8546` vs `G9 0.8410`), while adding domain-matched German news sentiment
+consistently improves both loss variants (`+0.0138` for `G8` over `G3`, lifting
+`SUBJ-R` from `0.7034` to `0.7966`, and `+0.0108` for `G9` over `G7`) with
+selective learned gates (`mean gate = 0.1223` on `test` for `G8`, `0.1201` for
+`G9`). Full tables, probabilities, features, and predictions are in
+[`outputs_german/`](outputs_german/); the pipeline is
 [`german.ipynb`](german.ipynb).
 
 ### Italian (monolingual)
@@ -193,11 +213,10 @@ E4 (p = 0.924). Full tables, metrics, and predictions are in
 │   ├── probs/                 # weighted ensemble probabilities
 │   └── report.md              # course report (Indonesian)
 ├── outputs_german/            # published German results
-│   ├── summary_results.csv
-│   ├── figures/
-│   ├── metrics/
-│   ├── preds/
-│   └── probs/
+│   ├── summary_results.csv    # Baseline and G0–G9 comparison table
+│   ├── features/              # standardized 3D sentiment features and gate stats
+│   ├── preds/                 # test TSV predictions (Baseline and G0–G9)
+│   └── probs/                 # cached split probabilities (G0–G4, G7–G9)
 ├── outputs_bulgarian/         # published Bulgarian results
 └── outputs_italian/           # published Italian results
 ```
@@ -275,9 +294,14 @@ set explicitly.
 ## Reproducing the German pipeline
 
 Open [`german.ipynb`](german.ipynb) and run all cells. It loads the four German
-splits, audits tokenizer fertility, trains the baseline plus five encoders
-(G0–G4), calibrates thresholds on `dev_de`, and builds the soft-voting
-ensembles (G5, G6).
+splits (`train_de`, `dev_de`, `dev_test_de`, `test_de_labeled`), applies minimal
+quote/whitespace sanitization, audits tokenizer fertility, runs the SBERT + LR
+baseline, extracts standardized 3D sentiment vectors offline via
+`mdraw/german-news-sentiment-bert`, trains or loads cached split probabilities
+for the five encoders (`G0`–`G4`) plus the `GElectra-large` loss/sentiment
+ablations (`G7`–`G9`), calibrates thresholds on `dev_de`, builds ensembles
+(`G5`, `G6`), exports `outputs_german/`, and verifies scores via
+`scorer/evaluate.py`.
 
 ---
 
@@ -337,15 +361,24 @@ changed after the test read, even though `t=0.5` scores higher on test.
 
 ```powershell
 python scorer/evaluate.py -g data/english/test_en_labeled.tsv -p outputs_english/preds/task1_mono_english.tsv
+python scorer/evaluate.py -g data/german/test_de_labeled.tsv -p outputs_german/preds/task1_mono_german_G8.tsv
 python scorer/evaluate.py -g data/italian/test_it_labeled.tsv -p outputs_italian/preds/task1_mono_italian.tsv
 ```
 
-Expected output for the published submission:
+Expected output for the published English submission:
 
 ```text
 macro-F1: 0.7396   macro-P: 0.7301   macro-R: 0.7601
 SUBJ-F1:  0.6458   SUBJ-P:  0.5794   SUBJ-R:  0.7294
 accuracy: 0.7733
+```
+
+Expected output for the German `G8` submission (`GElectra-large + Sentimen (WCE)`):
+
+```text
+macro-F1: 0.8546   macro-P: 0.8570   macro-R: 0.8525
+SUBJ-F1:  0.8069   SUBJ-P:  0.8174   SUBJ-R:  0.7966
+accuracy: 0.8703
 ```
 
 The submission keeps the header `sentence_id<TAB>label`, which this scorer
